@@ -272,6 +272,12 @@
     margin-bottom:5px;
   }
   .field.full{grid-column:1/-1;}
+  .confirm-badge{
+    color:var(--phosphor);
+    font-size:9px;
+    letter-spacing:0.06em;
+    margin-left:4px;
+  }
 
   .choice-grid{
     display:flex;
@@ -305,6 +311,27 @@
   .feedback-msg.warn{background:rgba(245,166,35,0.12);color:var(--amber);border:1px solid rgba(245,166,35,0.3);}
   .feedback-msg.info{background:rgba(95,211,243,0.1);color:var(--cyan);border:1px solid rgba(95,211,243,0.28);}
 
+  .clue-box{
+    display:none;
+    font-size:12px;
+    line-height:1.5;
+    color:var(--text-primary);
+    background:var(--panel-raised);
+    border:1px solid var(--cyan);
+    border-left:3px solid var(--cyan);
+    border-radius:4px;
+    padding:10px 12px;
+    margin-bottom:10px;
+  }
+  .clue-box.show{display:block;}
+  .clue-box .clue-tag{
+    display:block;
+    font-size:9px;
+    letter-spacing:0.14em;
+    color:var(--cyan);
+    margin-bottom:4px;
+  }
+
   /* ---------- RESULTS ---------- */
   .results-panel{display:none;}
   .results-panel.show{display:block;}
@@ -316,6 +343,7 @@
   }
   .verdict.hit{color:var(--phosphor);}
   .verdict.miss{color:var(--red-alert);}
+  .verdict.partial{color:var(--amber);}
   .target-line{
     font-size:12px;
     color:var(--text-dim);
@@ -423,9 +451,11 @@
   <div class="panel">
     <div class="panel-label">IDENTIFY TARGET</div>
     <div class="feedback-msg" id="feedbackMsg"></div>
+    <div class="clue-box" id="clueBox"></div>
+    <button class="btn-amber" id="clueBtn" style="width:100%;margin-bottom:10px;">REQUEST FIELD INTEL (−200 PTS)</button>
     <div class="guess-grid">
       <div class="field">
-        <label for="cityInput">CITY / TOWN</label>
+        <label for="cityInput">CITY / TOWN <span class="confirm-badge" id="cityBadge" style="display:none;">✓ CONFIRMED</span></label>
         <input type="text" id="cityInput" placeholder="e.g. Chicago" autocomplete="off">
       </div>
       <div class="field">
@@ -460,63 +490,63 @@
 
   const DATA = {
     "Arizona": [
-      {city:"Grand Canyon Village", landmark:"Grand Canyon South Rim", type:"Natural Feature", lat:36.0544, lng:-112.1401}
+      {city:"Grand Canyon Village", landmark:"Grand Canyon South Rim", type:"Natural Feature", lat:36.0544, lng:-112.1401, clue:"A mile-deep canyon carved by a river that also feeds six other U.S. states."}
     ],
     "California": [
-      {city:"San Francisco", landmark:"Golden Gate Park", type:"Park", lat:37.7694, lng:-122.4862},
-      {city:"Los Angeles", landmark:"Dodger Stadium", type:"Stadium", lat:34.0739, lng:-118.2400},
-      {city:"Anaheim", landmark:"Disneyland Park", type:"Landmark", lat:33.8121, lng:-117.9190}
+      {city:"San Francisco", landmark:"Golden Gate Park", type:"Park", lat:37.7694, lng:-122.4862, clue:"This green sprawl is bigger than Central Park and hides a Dutch-style windmill near its western edge."},
+      {city:"Los Angeles", landmark:"Dodger Stadium", type:"Stadium", lat:34.0739, lng:-118.2400, clue:"A bowl-shaped ballpark tucked into a hillside, hosting baseball since the early 1960s."},
+      {city:"Anaheim", landmark:"Disneyland Park", type:"Landmark", lat:33.8121, lng:-117.9190, clue:"The original 'happiest place,' opened in 1955, still centers on a pastel castle."}
     ],
     "Colorado": [
-      {city:"Morrison", landmark:"Red Rocks Amphitheatre", type:"Landmark", lat:39.6654, lng:-105.2057}
+      {city:"Morrison", landmark:"Red Rocks Amphitheatre", type:"Landmark", lat:39.6654, lng:-105.2057, clue:"Massive sandstone monoliths form the natural walls of this open-air venue near a mile-high capital."}
     ],
     "Florida": [
-      {city:"Orlando", landmark:"Magic Kingdom", type:"Landmark", lat:28.4177, lng:-81.5812},
-      {city:"Miami Beach", landmark:"South Beach", type:"Beach", lat:25.7825, lng:-80.1300},
-      {city:"Cape Canaveral", landmark:"Kennedy Space Center Launch Complex", type:"Landmark", lat:28.6084, lng:-80.6043}
+      {city:"Orlando", landmark:"Magic Kingdom", type:"Landmark", lat:28.4177, lng:-81.5812, clue:"Six themed lands radiate out from a central castle at the most-visited theme park on Earth."},
+      {city:"Miami Beach", landmark:"South Beach", type:"Beach", lat:25.7825, lng:-80.1300, clue:"Art Deco hotels line the sand a few blocks from a strip known simply as 'Ocean Drive.'"},
+      {city:"Cape Canaveral", landmark:"Kennedy Space Center Launch Complex", type:"Landmark", lat:28.6084, lng:-80.6043, clue:"Rockets have lifted off from this coastal complex since the early days of the space program."}
     ],
     "Georgia": [
-      {city:"Atlanta", landmark:"Mercedes-Benz Stadium", type:"Stadium", lat:33.7554, lng:-84.4009}
+      {city:"Atlanta", landmark:"Mercedes-Benz Stadium", type:"Stadium", lat:33.7554, lng:-84.4009, clue:"Its retractable roof is often compared to a camera aperture; it opened in 2017 in the South's biggest city."}
     ],
     "Hawaii": [
-      {city:"Honolulu", landmark:"Diamond Head", type:"Natural Feature", lat:21.2620, lng:-157.8056},
-      {city:"Honolulu", landmark:"Waikiki Beach", type:"Beach", lat:21.2793, lng:-157.8292}
+      {city:"Honolulu", landmark:"Diamond Head", type:"Natural Feature", lat:21.2620, lng:-157.8056, clue:"A volcanic tuff cone with a hiking trail to its rim, overlooking a famous surf city."},
+      {city:"Honolulu", landmark:"Waikiki Beach", type:"Beach", lat:21.2793, lng:-157.8292, clue:"Catamarans and outrigger canoes line a curved beach beneath a dormant volcano's silhouette."}
     ],
     "Illinois": [
-      {city:"Chicago", landmark:"Millennium Park", type:"Park", lat:41.8826, lng:-87.6226},
-      {city:"Chicago", landmark:"Wrigley Field", type:"Stadium", lat:41.9484, lng:-87.6553}
+      {city:"Chicago", landmark:"Millennium Park", type:"Park", lat:41.8826, lng:-87.6226, clue:"A giant reflective 'bean' sculpture anchors this lakefront park in the Midwest's largest city."},
+      {city:"Chicago", landmark:"Wrigley Field", type:"Stadium", lat:41.9484, lng:-87.6553, clue:"Ivy covers the outfield walls of this ballpark, one of the oldest in Major League Baseball."}
     ],
     "Louisiana": [
-      {city:"New Orleans", landmark:"French Quarter", type:"Downtown/Skyline", lat:29.9575, lng:-90.0628}
+      {city:"New Orleans", landmark:"French Quarter", type:"Downtown/Skyline", lat:29.9575, lng:-90.0628, clue:"Wrought-iron balconies and jazz clubs line the grid streets of this historic riverside district."}
     ],
     "Massachusetts": [
-      {city:"Boston", landmark:"Fenway Park", type:"Stadium", lat:42.3467, lng:-71.0972}
+      {city:"Boston", landmark:"Fenway Park", type:"Stadium", lat:42.3467, lng:-71.0972, clue:"Home to a famously tall left-field wall nicknamed after a color."}
     ],
     "Michigan": [
-      {city:"Detroit", landmark:"Downtown Detroit Riverfront", type:"Downtown/Skyline", lat:42.3290, lng:-83.0450}
+      {city:"Detroit", landmark:"Downtown Detroit Riverfront", type:"Downtown/Skyline", lat:42.3290, lng:-83.0450, clue:"Skyscrapers along a river face another country directly across the water."}
     ],
     "Missouri": [
-      {city:"St. Louis", landmark:"Gateway Arch", type:"Landmark", lat:38.6247, lng:-90.1848}
+      {city:"St. Louis", landmark:"Gateway Arch", type:"Landmark", lat:38.6247, lng:-90.1848, clue:"A stainless-steel arch nearly as tall as it is wide, marking a historic starting point west."}
     ],
     "Nevada": [
-      {city:"Las Vegas", landmark:"Bellagio & The Strip", type:"Landmark", lat:36.1126, lng:-115.1767}
+      {city:"Las Vegas", landmark:"Bellagio & The Strip", type:"Landmark", lat:36.1126, lng:-115.1767, clue:"Fountains choreographed to music rise in front of a resort inspired by an Italian lakeside town."}
     ],
     "New York": [
-      {city:"New York City", landmark:"Central Park", type:"Park", lat:40.7812, lng:-73.9665},
-      {city:"Bronx", landmark:"Yankee Stadium", type:"Stadium", lat:40.8296, lng:-73.9262}
+      {city:"New York City", landmark:"Central Park", type:"Park", lat:40.7812, lng:-73.9665, clue:"An 843-acre rectangle of green cut straight through the middle of a dense borough."},
+      {city:"Bronx", landmark:"Yankee Stadium", type:"Stadium", lat:40.8296, lng:-73.9262, clue:"This ballpark's monument park honors decades of pinstriped legends."}
     ],
     "Oregon": [
-      {city:"Bridal Veil", landmark:"Multnomah Falls", type:"Natural Feature", lat:45.5762, lng:-122.1158}
+      {city:"Bridal Veil", landmark:"Multnomah Falls", type:"Natural Feature", lat:45.5762, lng:-122.1158, clue:"Water drops over 600 feet in two tiers just off a historic highway near a major Pacific Northwest river."}
     ],
     "Pennsylvania": [
-      {city:"Philadelphia", landmark:"Independence Hall", type:"Landmark", lat:39.9496, lng:-75.1503}
+      {city:"Philadelphia", landmark:"Independence Hall", type:"Landmark", lat:39.9496, lng:-75.1503, clue:"A colonial red-brick building where a founding document was debated and signed."}
     ],
     "Texas": [
-      {city:"Arlington", landmark:"AT&T Stadium", type:"Stadium", lat:32.7473, lng:-97.0945},
-      {city:"Fort Worth", landmark:"Texas Motor Speedway", type:"Landmark", lat:33.0378, lng:-97.2822}
+      {city:"Arlington", landmark:"AT&T Stadium", type:"Stadium", lat:32.7473, lng:-97.0945, clue:"A massive video board hangs above the field of this domed stadium once nicknamed 'Cowboys Stadium.'"},
+      {city:"Fort Worth", landmark:"Texas Motor Speedway", type:"Landmark", lat:33.0378, lng:-97.2822, clue:"A high-banked oval track hosts NASCAR races just north of a major metroplex."}
     ],
     "Washington": [
-      {city:"Seattle", landmark:"Space Needle", type:"Landmark", lat:47.6205, lng:-122.3493}
+      {city:"Seattle", landmark:"Space Needle", type:"Landmark", lat:47.6205, lng:-122.3493, clue:"A flying-saucer-topped observation tower built for a 1962 World's Fair."}
     ]
   };
 
@@ -527,6 +557,7 @@
   const MIN_ZOOM = 3;
   const HINT_COST = 150;
   const LABEL_HINT_COST = 300;
+  const CLUE_COST = 200;
   const WRONG_ATTEMPTS_BEFORE_CHOICES = 3;
   const LANDMARK_POINTS_BY_ATTEMPT = [450, 350, 250];
   const LANDMARK_CHOICE_CORRECT_POINTS = 150;
@@ -535,6 +566,8 @@
   let currentState = null, currentLoc = null, lastKey = null;
   let hintsUsed = 0;
   let labelHintUsed = false;
+  let clueUsed = false;
+  let cityConfirmed = false;
   let landmarkWrongAttempts = 0;
   let landmarkMode = 'text'; // 'text' | 'choice'
   let landmarkChoiceSelected = null;
@@ -543,7 +576,9 @@
   const el = id => document.getElementById(id);
 
   function normalize(s){
-    return (s||"").toLowerCase().trim().replace(/[^a-z0-9]/g,"");
+    let t = (s||"").toLowerCase().trim();
+    t = t.replace(/\bsaint\b/g,'st').replace(/\bfort\b/g,'ft').replace(/\bmount\b/g,'mt');
+    return t.replace(/[^a-z0-9]/g,"");
   }
   function fuzzyMatch(guess, answer){
     const g = normalize(guess), a = normalize(answer);
@@ -683,6 +718,7 @@
     currentLoc = pickLocation(state);
     hintsUsed = 0;
     labelHintUsed = false;
+    clueUsed = false;
     if (satMap.hasLayer(labelsLayer)) satMap.removeLayer(labelsLayer);
     landmarkWrongAttempts = 0;
     landmarkMode = 'text';
@@ -698,6 +734,10 @@
     el('labelHintWrap').style.display = 'block';
     el('labelHintBtn').disabled = false;
     el('labelHintBtn').textContent = 'REVEAL LABELS (−'+LABEL_HINT_COST+' PTS)';
+    el('clueBtn').disabled = false;
+    el('clueBtn').textContent = 'REQUEST FIELD INTEL (−'+CLUE_COST+' PTS)';
+    el('clueBox').classList.remove('show');
+    el('clueBox').innerHTML = '';
 
     satMap.invalidateSize();
     satMap.setView([currentLoc.lat, currentLoc.lng], TIGHT_ZOOM, {animate:false});
@@ -709,6 +749,9 @@
     el('hintBtn').textContent = 'WIDEN SCAN (−'+HINT_COST+' PTS)';
 
     el('cityInput').value = '';
+    el('cityInput').disabled = false;
+    cityConfirmed = false;
+    el('cityBadge').style.display = 'none';
     renderLandmarkField();
     clearFeedback();
     el('submitBtn').disabled = false;
@@ -745,11 +788,20 @@
     el('labelHintBtn').textContent = 'LABELS REVEALED';
   }
 
+  function requestClue(){
+    if (clueUsed) return;
+    clueUsed = true;
+    const box = el('clueBox');
+    box.innerHTML = '<span class="clue-tag">FIELD INTEL</span>' + currentLoc.clue;
+    box.classList.add('show');
+    el('clueBtn').disabled = true;
+    el('clueBtn').textContent = 'INTEL RECEIVED';
+  }
+
   function finalizeRound(landmarkHit, landmarkPts){
-    const cityGuess = el('cityInput').value;
-    const cityHit = fuzzyMatch(cityGuess, currentLoc.city);
+    const cityHit = cityConfirmed;
     const cityPts = cityHit ? 350 : 0;
-    const penalty = (hintsUsed * HINT_COST) + (labelHintUsed ? LABEL_HINT_COST : 0);
+    const penalty = (hintsUsed * HINT_COST) + (labelHintUsed ? LABEL_HINT_COST : 0) + (clueUsed ? CLUE_COST : 0);
 
     const rawTotal = cityPts + landmarkPts;
     const roundScore = Math.max(0, rawTotal - penalty);
@@ -763,10 +815,22 @@
     el('submitBtn').disabled = true;
     el('hintBtn').disabled = true;
     el('labelHintBtn').disabled = true;
+    el('clueBtn').disabled = true;
 
-    const hit = landmarkHit;
-    el('verdictText').textContent = hit ? 'TARGET CONFIRMED' : 'TARGET LOST';
-    el('verdictText').className = 'verdict ' + (hit ? 'hit' : 'miss');
+    const hit = landmarkHit && cityHit;
+    let verdictLabel, verdictClass;
+    if (landmarkHit && cityHit){
+      verdictLabel = 'TARGET CONFIRMED — FULL MATCH';
+      verdictClass = 'hit';
+    } else if (landmarkHit || cityHit){
+      verdictLabel = landmarkHit ? 'LANDMARK CONFIRMED, CITY MISSED' : 'CITY CONFIRMED, LANDMARK MISSED';
+      verdictClass = 'partial';
+    } else {
+      verdictLabel = 'TARGET LOST';
+      verdictClass = 'miss';
+    }
+    el('verdictText').textContent = verdictLabel;
+    el('verdictText').className = 'verdict ' + verdictClass;
     el('targetLine').innerHTML = 'TARGET: <b>'+currentLoc.city+', '+currentState+'</b> — '+currentLoc.landmark;
 
     const rows = [
@@ -775,6 +839,7 @@
     ];
     if (hintsUsed > 0) rows.push(['SCAN WIDENED ×'+hintsUsed, '−'+(hintsUsed*HINT_COST), null]);
     if (labelHintUsed) rows.push(['LABELS REVEALED', '−'+LABEL_HINT_COST, null]);
+    if (clueUsed) rows.push(['FIELD INTEL REQUESTED', '−'+CLUE_COST, null]);
 
     let html = '';
     rows.forEach(r=>{
@@ -796,6 +861,16 @@
   }
 
   function submitGuess(){
+    if (!cityConfirmed){
+      const cityGuessNow = el('cityInput').value;
+      if (fuzzyMatch(cityGuessNow, currentLoc.city)){
+        cityConfirmed = true;
+        el('cityBadge').style.display = 'inline';
+        el('cityInput').disabled = true;
+      }
+    }
+    const cityStatusMsg = cityConfirmed ? 'CITY CONFIRMED, LANDMARK MISSED. ' : '';
+
     if (landmarkMode === 'text'){
       const landmarkGuess = el('landmarkInput').value;
       const isHit = fuzzyMatch(landmarkGuess, currentLoc.landmark);
@@ -808,14 +883,14 @@
       if (landmarkWrongAttempts >= WRONG_ATTEMPTS_BEFORE_CHOICES){
         landmarkMode = 'choice';
         renderLandmarkField();
-        showFeedback('Three wrong tries — pick the landmark from the list below.', 'warn');
+        showFeedback(cityStatusMsg + 'Three wrong tries — pick the landmark from the list below.', 'warn');
       } else {
         const left = WRONG_ATTEMPTS_BEFORE_CHOICES - landmarkWrongAttempts;
-        showFeedback('Landmark incorrect. '+left+' more attempt'+(left===1?'':'s')+' before we show you options.', 'info');
+        showFeedback(cityStatusMsg + 'Landmark incorrect. '+left+' more attempt'+(left===1?'':'s')+' before we show you options.', 'info');
       }
     } else {
       if (!landmarkChoiceSelected){
-        showFeedback('Select one of the options first.', 'warn');
+        showFeedback(cityStatusMsg + 'Select one of the options first.', 'warn');
         return;
       }
       const isHit = landmarkChoiceSelected === currentLoc.landmark;
@@ -829,6 +904,7 @@
   el('deployBtn').addEventListener('click', startRound);
   el('hintBtn').addEventListener('click', widenScan);
   el('labelHintBtn').addEventListener('click', revealLabels);
+  el('clueBtn').addEventListener('click', requestClue);
   el('submitBtn').addEventListener('click', submitGuess);
   el('nextBtn').addEventListener('click', startRound);
 
