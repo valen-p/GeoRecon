@@ -1,0 +1,845 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GEO RECON</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg-void:#080b10;
+    --panel:#111822;
+    --panel-raised:#161f2c;
+    --grid-line:#1d2a38;
+    --phosphor:#4ef0a8;
+    --phosphor-dim:#2a7a5c;
+    --amber:#f5a623;
+    --cyan:#5fd3f3;
+    --red-alert:#ff5c5c;
+    --text-primary:#dce6ee;
+    --text-dim:#5f7284;
+  }
+
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+
+  body{
+    background:
+      radial-gradient(circle at 15% 10%, rgba(79,240,168,0.05), transparent 45%),
+      radial-gradient(circle at 85% 90%, rgba(95,211,243,0.05), transparent 45%),
+      repeating-linear-gradient(0deg, var(--grid-line) 0px, transparent 1px, transparent 28px, var(--grid-line) 29px),
+      repeating-linear-gradient(90deg, var(--grid-line) 0px, transparent 1px, transparent 28px, var(--grid-line) 29px),
+      var(--bg-void);
+    color:var(--text-primary);
+    font-family:'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+    min-height:100vh;
+    padding:18px;
+    display:flex;
+    justify-content:center;
+  }
+
+  .rig{
+    width:100%;
+    max-width:620px;
+    display:flex;
+    flex-direction:column;
+    gap:12px;
+  }
+
+  /* ---------- TOPBAR ---------- */
+  .topbar{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    background:var(--panel);
+    border:1px solid var(--grid-line);
+    border-radius:6px;
+    padding:12px 16px;
+  }
+  .topbar .title{
+    font-family:'Space Grotesk', sans-serif;
+    font-weight:700;
+    font-size:16px;
+    letter-spacing:0.14em;
+    color:var(--text-primary);
+    display:flex;
+    align-items:center;
+    gap:8px;
+  }
+  .dot-live{
+    width:8px;height:8px;border-radius:50%;
+    background:var(--phosphor);
+    box-shadow:0 0 6px var(--phosphor);
+    animation:blink 1.6s infinite;
+  }
+  @keyframes blink{0%,60%{opacity:1;}80%{opacity:0.15;}100%{opacity:1;}}
+
+  .stats{
+    display:flex;
+    gap:16px;
+    font-size:11px;
+    color:var(--text-dim);
+    letter-spacing:0.06em;
+  }
+  .stats b{
+    display:block;
+    font-size:15px;
+    color:var(--cyan);
+    font-weight:700;
+  }
+  .stats .streak b{color:var(--amber);}
+
+  /* ---------- PANELS ---------- */
+  .panel{
+    background:var(--panel);
+    border:1px solid var(--grid-line);
+    border-radius:6px;
+    padding:14px 16px;
+  }
+  .panel-label{
+    font-size:10px;
+    letter-spacing:0.18em;
+    color:var(--text-dim);
+    margin-bottom:10px;
+    display:flex;
+    align-items:center;
+    gap:8px;
+  }
+  .panel-label::after{
+    content:'';
+    flex:1;
+    height:1px;
+    background:var(--grid-line);
+  }
+
+  /* ---------- CONTROL DECK ---------- */
+  .control-row{
+    display:flex;
+    gap:10px;
+  }
+  select, input[type=text]{
+    background:var(--panel-raised);
+    border:1px solid var(--grid-line);
+    color:var(--text-primary);
+    font-family:inherit;
+    font-size:13px;
+    padding:10px 12px;
+    border-radius:4px;
+    width:100%;
+    outline:none;
+  }
+  select:focus, input[type=text]:focus{
+    border-color:var(--cyan);
+    box-shadow:0 0 0 2px rgba(95,211,243,0.15);
+  }
+  button{
+    font-family:inherit;
+    font-weight:700;
+    letter-spacing:0.06em;
+    font-size:12px;
+    border-radius:4px;
+    border:1px solid var(--grid-line);
+    padding:10px 14px;
+    cursor:pointer;
+    background:var(--panel-raised);
+    color:var(--text-primary);
+    transition:all .15s ease;
+    white-space:nowrap;
+  }
+  button:hover:not(:disabled){border-color:var(--phosphor);color:var(--phosphor);}
+  button:disabled{opacity:0.35;cursor:not-allowed;}
+  .btn-primary{
+    background:var(--phosphor);
+    border-color:var(--phosphor);
+    color:#06140e;
+  }
+  .btn-primary:hover:not(:disabled){
+    background:#63f6b7;
+    color:#06140e;
+    box-shadow:0 0 14px rgba(79,240,168,0.35);
+  }
+  .btn-amber{
+    border-color:var(--amber);
+    color:var(--amber);
+  }
+  .btn-amber:hover:not(:disabled){
+    background:var(--amber);
+    color:#241705;
+  }
+
+  /* ---------- VIEWPORT ---------- */
+  .viewport{
+    position:relative;
+    border:1px solid var(--grid-line);
+    border-radius:6px;
+    overflow:hidden;
+    background:#020304;
+    height:340px;
+  }
+  #satMap{
+    width:100%;
+    height:100%;
+    filter:saturate(1.05) contrast(1.05);
+  }
+  .viewport-placeholder{
+    position:absolute;
+    inset:0;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    flex-direction:column;
+    gap:8px;
+    color:var(--text-dim);
+    font-size:12px;
+    letter-spacing:0.1em;
+    z-index:5;
+    background:#020304;
+  }
+  .viewport-placeholder .big{
+    font-size:34px;
+    color:var(--grid-line);
+  }
+
+  /* reticle */
+  .reticle{position:absolute;inset:0;pointer-events:none;z-index:6;}
+  .corner{position:absolute;width:26px;height:26px;border:2px solid var(--phosphor);opacity:0.8;}
+  .corner.tl{top:10px;left:10px;border-right:none;border-bottom:none;}
+  .corner.tr{top:10px;right:10px;border-left:none;border-bottom:none;}
+  .corner.bl{bottom:10px;left:10px;border-right:none;border-top:none;}
+  .corner.br{bottom:10px;right:10px;border-left:none;border-top:none;}
+  .crosshair{
+    position:absolute;top:50%;left:50%;
+    width:22px;height:22px;
+    transform:translate(-50%,-50%);
+    border:1px solid rgba(79,240,168,0.55);
+    border-radius:50%;
+  }
+  .crosshair::before,.crosshair::after{
+    content:'';position:absolute;background:rgba(79,240,168,0.55);
+  }
+  .crosshair::before{top:50%;left:-8px;width:6px;height:1px;}
+  .crosshair::after{top:-8px;left:50%;width:1px;height:6px;}
+
+  .hud-alt{
+    position:absolute;top:10px;left:44px;z-index:6;
+    font-size:10px;letter-spacing:0.08em;color:var(--cyan);
+    background:rgba(2,3,4,0.55);padding:3px 7px;border-radius:3px;
+  }
+  .hud-scan{
+    position:absolute;top:10px;right:44px;z-index:6;
+    font-size:10px;letter-spacing:0.08em;color:var(--amber);
+    background:rgba(2,3,4,0.55);padding:3px 7px;border-radius:3px;
+  }
+
+  .scanline{
+    position:absolute;left:0;right:0;height:40px;z-index:7;
+    background:linear-gradient(to bottom, transparent, rgba(79,240,168,0.28), transparent);
+    top:-40px;
+    pointer-events:none;
+  }
+  .scanning .scanline{
+    animation:sweep 1.1s ease-in-out;
+  }
+  @keyframes sweep{
+    0%{top:-40px;}
+    100%{top:100%;}
+  }
+
+  .hint-btn-wrap{
+    position:absolute;bottom:10px;right:10px;z-index:6;
+  }
+  .hint-btn-wrap.left{
+    right:auto;left:10px;
+  }
+  .hint-btn-wrap button{
+    display:block;
+  }
+
+  /* ---------- GUESS FORM ---------- */
+  .guess-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:10px;
+    margin-bottom:10px;
+  }
+  .field label{
+    display:block;
+    font-size:10px;
+    letter-spacing:0.1em;
+    color:var(--text-dim);
+    margin-bottom:5px;
+  }
+  .field.full{grid-column:1/-1;}
+
+  .choice-grid{
+    display:flex;
+    flex-direction:column;
+    gap:6px;
+  }
+  .choice-btn{
+    width:100%;
+    text-align:left;
+    background:var(--panel-raised);
+    border:1px solid var(--grid-line);
+    color:var(--text-primary);
+    font-weight:500;
+    padding:9px 12px;
+  }
+  .choice-btn.selected{
+    border-color:var(--cyan);
+    color:var(--cyan);
+    box-shadow:0 0 0 1px var(--cyan) inset;
+  }
+
+  .feedback-msg{
+    font-size:11px;
+    letter-spacing:0.04em;
+    padding:8px 10px;
+    border-radius:4px;
+    margin-bottom:10px;
+    display:none;
+  }
+  .feedback-msg.show{display:block;}
+  .feedback-msg.warn{background:rgba(245,166,35,0.12);color:var(--amber);border:1px solid rgba(245,166,35,0.3);}
+  .feedback-msg.info{background:rgba(95,211,243,0.1);color:var(--cyan);border:1px solid rgba(95,211,243,0.28);}
+
+  /* ---------- RESULTS ---------- */
+  .results-panel{display:none;}
+  .results-panel.show{display:block;}
+  .verdict{
+    font-family:'Space Grotesk', sans-serif;
+    font-size:15px;
+    font-weight:700;
+    margin-bottom:4px;
+  }
+  .verdict.hit{color:var(--phosphor);}
+  .verdict.miss{color:var(--red-alert);}
+  .target-line{
+    font-size:12px;
+    color:var(--text-dim);
+    margin-bottom:12px;
+  }
+  .target-line b{color:var(--text-primary);}
+
+  .breakdown{
+    width:100%;
+    border-collapse:collapse;
+    font-size:12px;
+    margin-bottom:12px;
+  }
+  .breakdown td{
+    padding:6px 4px;
+    border-bottom:1px solid var(--grid-line);
+    color:var(--text-dim);
+  }
+  .breakdown td.val{
+    text-align:right;
+    color:var(--text-primary);
+    font-weight:700;
+  }
+  .breakdown tr.total td{
+    color:var(--phosphor);
+    border-bottom:none;
+    border-top:1px solid var(--grid-line);
+    padding-top:10px;
+  }
+  .breakdown tr.total td.val{color:var(--phosphor);}
+  .pos{color:var(--phosphor)!important;}
+  .neg{color:var(--red-alert)!important;}
+
+  #refMap{
+    width:100%;
+    height:160px;
+    border-radius:4px;
+    border:1px solid var(--grid-line);
+    margin-bottom:12px;
+  }
+
+  footer{
+    text-align:center;
+    font-size:10px;
+    color:var(--text-dim);
+    letter-spacing:0.05em;
+    padding:6px 4px 2px;
+    line-height:1.6;
+  }
+  footer a{color:var(--text-dim);}
+
+  .leaflet-container{background:#020304;}
+
+  @media (max-width:420px){
+    .guess-grid{grid-template-columns:1fr;}
+    .control-row{flex-direction:column;}
+  }
+</style>
+</head>
+<body>
+
+<div class="rig">
+
+  <div class="topbar">
+    <div class="title"><span class="dot-live"></span>GEO RECON</div>
+    <div class="stats">
+      <div class="score"><b id="scoreVal">0</b>SCORE</div>
+      <div class="streak"><b id="streakVal">0</b>STREAK</div>
+      <div class="round"><b id="roundVal">0</b>ROUND</div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-label">TARGET STATE</div>
+    <div class="control-row">
+      <select id="stateSelect"></select>
+      <button class="btn-primary" id="deployBtn">DEPLOY SATELLITE</button>
+    </div>
+  </div>
+
+  <div class="viewport" id="viewport">
+    <div class="viewport-placeholder" id="placeholder">
+      <div class="big">✦</div>
+      <div>SELECT A STATE AND DEPLOY TO BEGIN SCAN</div>
+    </div>
+    <div id="satMap"></div>
+    <div class="reticle" id="reticle" style="display:none;">
+      <div class="corner tl"></div>
+      <div class="corner tr"></div>
+      <div class="corner bl"></div>
+      <div class="corner br"></div>
+      <div class="crosshair"></div>
+      <div class="scanline"></div>
+    </div>
+    <div class="hud-alt" id="hudAlt" style="display:none;"></div>
+    <div class="hud-scan" id="hudCoords" style="display:none;"></div>
+    <div class="hint-btn-wrap left" id="labelHintWrap" style="display:none;">
+      <button class="btn-amber" id="labelHintBtn">REVEAL LABELS (−300 PTS)</button>
+    </div>
+    <div class="hint-btn-wrap" id="hintWrap" style="display:none;">
+      <button class="btn-amber" id="hintBtn">WIDEN SCAN (−150 PTS)</button>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-label">IDENTIFY TARGET</div>
+    <div class="feedback-msg" id="feedbackMsg"></div>
+    <div class="guess-grid">
+      <div class="field">
+        <label for="cityInput">CITY / TOWN</label>
+        <input type="text" id="cityInput" placeholder="e.g. Chicago" autocomplete="off">
+      </div>
+      <div class="field">
+        <label id="landmarkLabel" for="landmarkInput">LANDMARK / PLACE NAME</label>
+        <div id="landmarkFieldWrap">
+          <input type="text" id="landmarkInput" placeholder="e.g. Wrigley Field" autocomplete="off">
+        </div>
+      </div>
+    </div>
+    <button class="btn-primary" id="submitBtn" style="width:100%;" disabled>SUBMIT GUESS</button>
+  </div>
+
+  <div class="panel results-panel" id="resultsPanel">
+    <div class="panel-label">DEBRIEF</div>
+    <div class="verdict" id="verdictText">—</div>
+    <div class="target-line" id="targetLine">—</div>
+    <div id="refMap"></div>
+    <table class="breakdown" id="breakdownTable"></table>
+    <button class="btn-primary" id="nextBtn" style="width:100%;">NEXT TARGET</button>
+  </div>
+
+  <footer>
+    Raw satellite feed via Esri World Imagery · Reference chart via OpenStreetMap contributors<br>
+    No labels on the primary feed — read the terrain, not the text.
+  </footer>
+
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+(function(){
+
+  const DATA = {
+    "Arizona": [
+      {city:"Grand Canyon Village", landmark:"Grand Canyon South Rim", type:"Natural Feature", lat:36.0544, lng:-112.1401}
+    ],
+    "California": [
+      {city:"San Francisco", landmark:"Golden Gate Park", type:"Park", lat:37.7694, lng:-122.4862},
+      {city:"Los Angeles", landmark:"Dodger Stadium", type:"Stadium", lat:34.0739, lng:-118.2400},
+      {city:"Anaheim", landmark:"Disneyland Park", type:"Landmark", lat:33.8121, lng:-117.9190}
+    ],
+    "Colorado": [
+      {city:"Morrison", landmark:"Red Rocks Amphitheatre", type:"Landmark", lat:39.6654, lng:-105.2057}
+    ],
+    "Florida": [
+      {city:"Orlando", landmark:"Magic Kingdom", type:"Landmark", lat:28.4177, lng:-81.5812},
+      {city:"Miami Beach", landmark:"South Beach", type:"Beach", lat:25.7825, lng:-80.1300},
+      {city:"Cape Canaveral", landmark:"Kennedy Space Center Launch Complex", type:"Landmark", lat:28.6084, lng:-80.6043}
+    ],
+    "Georgia": [
+      {city:"Atlanta", landmark:"Mercedes-Benz Stadium", type:"Stadium", lat:33.7554, lng:-84.4009}
+    ],
+    "Hawaii": [
+      {city:"Honolulu", landmark:"Diamond Head", type:"Natural Feature", lat:21.2620, lng:-157.8056},
+      {city:"Honolulu", landmark:"Waikiki Beach", type:"Beach", lat:21.2793, lng:-157.8292}
+    ],
+    "Illinois": [
+      {city:"Chicago", landmark:"Millennium Park", type:"Park", lat:41.8826, lng:-87.6226},
+      {city:"Chicago", landmark:"Wrigley Field", type:"Stadium", lat:41.9484, lng:-87.6553}
+    ],
+    "Louisiana": [
+      {city:"New Orleans", landmark:"French Quarter", type:"Downtown/Skyline", lat:29.9575, lng:-90.0628}
+    ],
+    "Massachusetts": [
+      {city:"Boston", landmark:"Fenway Park", type:"Stadium", lat:42.3467, lng:-71.0972}
+    ],
+    "Michigan": [
+      {city:"Detroit", landmark:"Downtown Detroit Riverfront", type:"Downtown/Skyline", lat:42.3290, lng:-83.0450}
+    ],
+    "Missouri": [
+      {city:"St. Louis", landmark:"Gateway Arch", type:"Landmark", lat:38.6247, lng:-90.1848}
+    ],
+    "Nevada": [
+      {city:"Las Vegas", landmark:"Bellagio & The Strip", type:"Landmark", lat:36.1126, lng:-115.1767}
+    ],
+    "New York": [
+      {city:"New York City", landmark:"Central Park", type:"Park", lat:40.7812, lng:-73.9665},
+      {city:"Bronx", landmark:"Yankee Stadium", type:"Stadium", lat:40.8296, lng:-73.9262}
+    ],
+    "Oregon": [
+      {city:"Bridal Veil", landmark:"Multnomah Falls", type:"Natural Feature", lat:45.5762, lng:-122.1158}
+    ],
+    "Pennsylvania": [
+      {city:"Philadelphia", landmark:"Independence Hall", type:"Landmark", lat:39.9496, lng:-75.1503}
+    ],
+    "Texas": [
+      {city:"Arlington", landmark:"AT&T Stadium", type:"Stadium", lat:32.7473, lng:-97.0945},
+      {city:"Fort Worth", landmark:"Texas Motor Speedway", type:"Landmark", lat:33.0378, lng:-97.2822}
+    ],
+    "Washington": [
+      {city:"Seattle", landmark:"Space Needle", type:"Landmark", lat:47.6205, lng:-122.3493}
+    ]
+  };
+
+  const ALL_LANDMARKS = [];
+  Object.values(DATA).forEach(list => list.forEach(loc => ALL_LANDMARKS.push(loc.landmark)));
+
+  const TIGHT_ZOOM = 17;
+  const MIN_ZOOM = 3;
+  const HINT_COST = 150;
+  const LABEL_HINT_COST = 300;
+  const WRONG_ATTEMPTS_BEFORE_CHOICES = 3;
+  const LANDMARK_POINTS_BY_ATTEMPT = [450, 350, 250];
+  const LANDMARK_CHOICE_CORRECT_POINTS = 150;
+
+  let score = 0, streak = 0, round = 0;
+  let currentState = null, currentLoc = null, lastKey = null;
+  let hintsUsed = 0;
+  let labelHintUsed = false;
+  let landmarkWrongAttempts = 0;
+  let landmarkMode = 'text'; // 'text' | 'choice'
+  let landmarkChoiceSelected = null;
+  let satMap, imageryLayer, labelsLayer, refMap, refMarker;
+
+  const el = id => document.getElementById(id);
+
+  function normalize(s){
+    return (s||"").toLowerCase().trim().replace(/[^a-z0-9]/g,"");
+  }
+  function fuzzyMatch(guess, answer){
+    const g = normalize(guess), a = normalize(answer);
+    if (g.length < 3) return false;
+    return a.includes(g) || g.includes(a);
+  }
+
+  function populateStates(){
+    const sel = el('stateSelect');
+    Object.keys(DATA).sort().forEach(state=>{
+      const opt = document.createElement('option');
+      opt.value = state; opt.textContent = state.toUpperCase();
+      sel.appendChild(opt);
+    });
+  }
+
+  function initMaps(){
+    satMap = L.map('satMap', {
+      zoomControl:false, attributionControl:false,
+      dragging:false, scrollWheelZoom:false, doubleClickZoom:false,
+      boxZoom:false, keyboard:false, touchZoom:false,
+      minZoom: MIN_ZOOM
+    });
+    imageryLayer = L.tileLayer(
+      'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+      { maxZoom:19, minZoom: MIN_ZOOM }
+    ).addTo(satMap);
+    labelsLayer = L.tileLayer(
+      'https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',
+      { maxZoom:19, minZoom: MIN_ZOOM }
+    );
+    satMap.setView([20,0], 3);
+
+    refMap = L.map('refMap', {
+      zoomControl:false, attributionControl:false,
+      dragging:false, scrollWheelZoom:false, doubleClickZoom:false,
+      boxZoom:false, keyboard:false, touchZoom:false
+    });
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      subdomains:['a','b','c'], maxZoom:19
+    }).addTo(refMap);
+    refMap.setView([20,0], 3);
+  }
+
+  function pickLocation(state){
+    const list = DATA[state];
+    let loc;
+    do {
+      loc = list[Math.floor(Math.random()*list.length)];
+    } while (list.length > 1 && (state+loc.landmark) === lastKey);
+    lastKey = state + loc.landmark;
+    return loc;
+  }
+
+  // Real ground distance spanned by the viewport, computed from Web Mercator
+  // resolution at the current latitude and zoom (meters/pixel = 156543.03392 *
+  // cos(lat) / 2^zoom), rather than a fixed zoom->label table. This is what
+  // keeps the HUD reading honest as you widen the scan.
+  function altLabel(z){
+    const size = satMap.getSize();
+    const widthPx = size.x || 600;
+    const lat = currentLoc ? currentLoc.lat : 30;
+    const metersPerPixel = 156543.03392 * Math.cos(lat * Math.PI / 180) / Math.pow(2, z);
+    const widthKm = (metersPerPixel * widthPx) / 1000;
+
+    let tier;
+    if (widthKm < 0.6)      tier = 'STREET LEVEL';
+    else if (widthKm < 1.5) tier = 'BLOCK LEVEL';
+    else if (widthKm < 4)   tier = 'DISTRICT LEVEL';
+    else if (widthKm < 10)  tier = 'CITY LEVEL';
+    else if (widthKm < 30)  tier = 'METRO LEVEL';
+    else if (widthKm < 100) tier = 'REGIONAL';
+    else if (widthKm < 400) tier = 'STATE LEVEL';
+    else if (widthKm < 1200) tier = 'MULTI-STATE';
+    else if (widthKm < 4000) tier = 'CONTINENTAL';
+    else tier = 'ORBITAL VIEW';
+
+    const distLabel = widthKm < 1
+      ? Math.round(widthKm * 1000) + 'm'
+      : (widthKm < 10 ? widthKm.toFixed(1) : Math.round(widthKm)) + 'km';
+
+    return 'VIEW ' + distLabel + ' · ' + tier;
+  }
+
+  function clearFeedback(){
+    const f = el('feedbackMsg');
+    f.className = 'feedback-msg';
+    f.textContent = '';
+  }
+  function showFeedback(msg, kind){
+    const f = el('feedbackMsg');
+    f.textContent = msg;
+    f.className = 'feedback-msg show ' + kind;
+  }
+
+  function renderLandmarkField(){
+    const wrap = el('landmarkFieldWrap');
+    const label = el('landmarkLabel');
+    if (landmarkMode === 'text'){
+      label.textContent = 'LANDMARK / PLACE NAME';
+      wrap.innerHTML = '<input type="text" id="landmarkInput" placeholder="e.g. Wrigley Field" autocomplete="off">';
+    } else {
+      label.textContent = 'PICK THE LANDMARK';
+      const distractors = ALL_LANDMARKS.filter(n => n !== currentLoc.landmark);
+      // shuffle distractors, take 4
+      for (let i = distractors.length - 1; i > 0; i--){
+        const j = Math.floor(Math.random() * (i+1));
+        [distractors[i], distractors[j]] = [distractors[j], distractors[i]];
+      }
+      const options = [currentLoc.landmark, ...distractors.slice(0,4)];
+      for (let i = options.length - 1; i > 0; i--){
+        const j = Math.floor(Math.random() * (i+1));
+        [options[i], options[j]] = [options[j], options[i]];
+      }
+      landmarkChoiceSelected = null;
+      wrap.innerHTML = '<div class="choice-grid" id="choiceGrid"></div>';
+      const grid = el('choiceGrid');
+      options.forEach(opt=>{
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'choice-btn';
+        btn.textContent = opt;
+        btn.addEventListener('click', ()=>{
+          landmarkChoiceSelected = opt;
+          document.querySelectorAll('.choice-btn').forEach(b=>b.classList.remove('selected'));
+          btn.classList.add('selected');
+        });
+        grid.appendChild(btn);
+      });
+    }
+  }
+
+  function startRound(){
+    const state = el('stateSelect').value;
+    if (!state) return;
+    currentState = state;
+    currentLoc = pickLocation(state);
+    hintsUsed = 0;
+    labelHintUsed = false;
+    if (satMap.hasLayer(labelsLayer)) satMap.removeLayer(labelsLayer);
+    landmarkWrongAttempts = 0;
+    landmarkMode = 'text';
+    landmarkChoiceSelected = null;
+    round += 1;
+    el('roundVal').textContent = round;
+
+    el('placeholder').style.display = 'none';
+    el('reticle').style.display = 'block';
+    el('hudAlt').style.display = 'block';
+    el('hudCoords').style.display = 'block';
+    el('hintWrap').style.display = 'block';
+    el('labelHintWrap').style.display = 'block';
+    el('labelHintBtn').disabled = false;
+    el('labelHintBtn').textContent = 'REVEAL LABELS (−'+LABEL_HINT_COST+' PTS)';
+
+    satMap.invalidateSize();
+    satMap.setView([currentLoc.lat, currentLoc.lng], TIGHT_ZOOM, {animate:false});
+
+    el('hudAlt').textContent = altLabel(TIGHT_ZOOM);
+    el('hudCoords').textContent = currentLoc.lat.toFixed(2)+', '+currentLoc.lng.toFixed(2);
+
+    el('hintBtn').disabled = false;
+    el('hintBtn').textContent = 'WIDEN SCAN (−'+HINT_COST+' PTS)';
+
+    el('cityInput').value = '';
+    renderLandmarkField();
+    clearFeedback();
+    el('submitBtn').disabled = false;
+    el('submitBtn').textContent = 'SUBMIT GUESS';
+
+    el('resultsPanel').classList.remove('show');
+
+    const vp = el('viewport');
+    vp.classList.remove('scanning');
+    void vp.offsetWidth;
+    vp.classList.add('scanning');
+  }
+
+  function widenScan(){
+    const current = satMap.getZoom();
+    if (current <= MIN_ZOOM) return;
+    hintsUsed += 1;
+    const newZoom = Math.max(MIN_ZOOM, current - 1);
+    satMap.setZoom(newZoom, {animate:true});
+    el('hudAlt').textContent = altLabel(newZoom);
+    if (newZoom <= MIN_ZOOM){
+      el('hintBtn').disabled = true;
+      el('hintBtn').textContent = 'MIN ALTITUDE REACHED';
+    } else {
+      el('hintBtn').textContent = 'WIDEN SCAN (−'+HINT_COST+' PTS) · USED ×'+hintsUsed;
+    }
+  }
+
+  function revealLabels(){
+    if (labelHintUsed) return;
+    labelHintUsed = true;
+    labelsLayer.addTo(satMap);
+    el('labelHintBtn').disabled = true;
+    el('labelHintBtn').textContent = 'LABELS REVEALED';
+  }
+
+  function finalizeRound(landmarkHit, landmarkPts){
+    const cityGuess = el('cityInput').value;
+    const cityHit = fuzzyMatch(cityGuess, currentLoc.city);
+    const cityPts = cityHit ? 350 : 0;
+    const penalty = (hintsUsed * HINT_COST) + (labelHintUsed ? LABEL_HINT_COST : 0);
+
+    const rawTotal = cityPts + landmarkPts;
+    const roundScore = Math.max(0, rawTotal - penalty);
+
+    score += roundScore;
+    if (rawTotal > 0) { streak += 1; } else { streak = 0; }
+
+    el('scoreVal').textContent = score;
+    el('streakVal').textContent = streak;
+
+    el('submitBtn').disabled = true;
+    el('hintBtn').disabled = true;
+    el('labelHintBtn').disabled = true;
+
+    const hit = landmarkHit;
+    el('verdictText').textContent = hit ? 'TARGET CONFIRMED' : 'TARGET LOST';
+    el('verdictText').className = 'verdict ' + (hit ? 'hit' : 'miss');
+    el('targetLine').innerHTML = 'TARGET: <b>'+currentLoc.city+', '+currentState+'</b> — '+currentLoc.landmark;
+
+    const rows = [
+      ['CITY MATCH — '+currentLoc.city, cityHit ? '+350' : '+0', cityHit],
+      ['LANDMARK MATCH — '+currentLoc.landmark, landmarkPts ? ('+'+landmarkPts) : '+0', !!landmarkPts],
+    ];
+    if (hintsUsed > 0) rows.push(['SCAN WIDENED ×'+hintsUsed, '−'+(hintsUsed*HINT_COST), null]);
+    if (labelHintUsed) rows.push(['LABELS REVEALED', '−'+LABEL_HINT_COST, null]);
+
+    let html = '';
+    rows.forEach(r=>{
+      const cls = r[2]===null ? 'neg' : (r[2] ? 'pos' : 'neg');
+      html += '<tr><td>'+r[0]+'</td><td class="val '+cls+'">'+r[1]+'</td></tr>';
+    });
+    html += '<tr class="total"><td>ROUND SCORE</td><td class="val">'+roundScore+'</td></tr>';
+    el('breakdownTable').innerHTML = html;
+
+    el('resultsPanel').classList.add('show');
+    refMap.invalidateSize();
+    refMap.setView([currentLoc.lat, currentLoc.lng], 14, {animate:false});
+    if (refMarker) refMap.removeLayer(refMarker);
+    refMarker = L.circleMarker([currentLoc.lat, currentLoc.lng], {
+      radius:7, color:'#4ef0a8', weight:2, fillColor:'#4ef0a8', fillOpacity:0.5
+    }).addTo(refMap);
+
+    el('resultsPanel').scrollIntoView({behavior:'smooth', block:'nearest'});
+  }
+
+  function submitGuess(){
+    if (landmarkMode === 'text'){
+      const landmarkGuess = el('landmarkInput').value;
+      const isHit = fuzzyMatch(landmarkGuess, currentLoc.landmark);
+      if (isHit){
+        const pts = LANDMARK_POINTS_BY_ATTEMPT[Math.min(landmarkWrongAttempts, LANDMARK_POINTS_BY_ATTEMPT.length-1)];
+        finalizeRound(true, pts);
+        return;
+      }
+      landmarkWrongAttempts += 1;
+      if (landmarkWrongAttempts >= WRONG_ATTEMPTS_BEFORE_CHOICES){
+        landmarkMode = 'choice';
+        renderLandmarkField();
+        showFeedback('Three wrong tries — pick the landmark from the list below.', 'warn');
+      } else {
+        const left = WRONG_ATTEMPTS_BEFORE_CHOICES - landmarkWrongAttempts;
+        showFeedback('Landmark incorrect. '+left+' more attempt'+(left===1?'':'s')+' before we show you options.', 'info');
+      }
+    } else {
+      if (!landmarkChoiceSelected){
+        showFeedback('Select one of the options first.', 'warn');
+        return;
+      }
+      const isHit = landmarkChoiceSelected === currentLoc.landmark;
+      finalizeRound(isHit, isHit ? LANDMARK_CHOICE_CORRECT_POINTS : 0);
+    }
+  }
+
+  populateStates();
+  initMaps();
+
+  el('deployBtn').addEventListener('click', startRound);
+  el('hintBtn').addEventListener('click', widenScan);
+  el('labelHintBtn').addEventListener('click', revealLabels);
+  el('submitBtn').addEventListener('click', submitGuess);
+  el('nextBtn').addEventListener('click', startRound);
+
+  el('viewport').addEventListener('animationend', e=>{
+    if (e.target.classList.contains('scanline')) {
+      el('viewport').classList.remove('scanning');
+    }
+  });
+
+})();
+</script>
+
+</body>
+</html>
