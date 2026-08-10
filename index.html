@@ -2606,7 +2606,7 @@
   const TIGHT_ZOOM = 17;
   const MIN_ZOOM = 3;
   const HINT_COST = 150;
-  const LABEL_HINT_COST = 300;
+  const LABEL_HINT_COST = 500;
   const CLUE_COST = 200;
   const WRONG_ATTEMPTS_BEFORE_CHOICES = 3;
   const LANDMARK_POINTS_BY_ATTEMPT = [450, 350, 250];
@@ -2811,7 +2811,7 @@
     el('hudAlt').style.display = 'block';
     el('hudCoords').style.display = 'block';
     el('hintWrap').style.display = 'block';
-    el('labelHintWrap').style.display = 'block';
+    el('labelHintWrap').style.display = 'none';
     el('labelHintBtn').disabled = false;
     el('labelHintBtn').textContent = 'REVEAL LABELS (−'+LABEL_HINT_COST+' PTS)';
     el('clueBtn').disabled = false;
@@ -2973,6 +2973,9 @@
         return;
       }
       landmarkWrongAttempts += 1;
+      if (landmarkWrongAttempts === 1 && el('labelHintWrap').style.display === 'none'){
+        el('labelHintWrap').style.display = 'block';
+      }
       if (landmarkWrongAttempts >= WRONG_ATTEMPTS_BEFORE_CHOICES){
         landmarkMode = 'choice';
         renderLandmarkField();
