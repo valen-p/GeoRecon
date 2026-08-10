@@ -91,6 +91,13 @@
   }
   .stats .streak b{color:var(--amber);}
 
+  .state-progress{
+    font-size:10px;
+    letter-spacing:0.08em;
+    color:var(--text-dim);
+    margin-top:8px;
+  }
+
   /* ---------- PANELS ---------- */
   .panel{
     background:var(--panel);
@@ -413,6 +420,7 @@
       <div class="score"><b id="scoreVal">0</b>SCORE</div>
       <div class="streak"><b id="streakVal">0</b>STREAK</div>
       <div class="round"><b id="roundVal">0</b>ROUND</div>
+      <div class="states"><b id="statesClearedVal">0</b>STATES</div>
     </div>
   </div>
 
@@ -422,6 +430,7 @@
       <select id="stateSelect"></select>
       <button class="btn-primary" id="deployBtn">DEPLOY SATELLITE</button>
     </div>
+    <div class="state-progress" id="stateProgressLabel"></div>
   </div>
 
   <div class="viewport" id="viewport">
@@ -489,66 +498,2107 @@
 (function(){
 
   const DATA = {
-    "Arizona": [
-      {city:"Grand Canyon Village", landmark:"Grand Canyon South Rim", type:"Natural Feature", lat:36.0544, lng:-112.1401, clue:"A mile-deep canyon carved by a river that also feeds six other U.S. states."}
-    ],
-    "California": [
-      {city:"San Francisco", landmark:"Golden Gate Park", type:"Park", lat:37.7694, lng:-122.4862, clue:"This green sprawl is bigger than Central Park and hides a Dutch-style windmill near its western edge."},
-      {city:"Los Angeles", landmark:"Dodger Stadium", type:"Stadium", lat:34.0739, lng:-118.2400, clue:"A bowl-shaped ballpark tucked into a hillside, hosting baseball since the early 1960s."},
-      {city:"Anaheim", landmark:"Disneyland Park", type:"Landmark", lat:33.8121, lng:-117.9190, clue:"The original 'happiest place,' opened in 1955, still centers on a pastel castle."}
-    ],
-    "Colorado": [
-      {city:"Morrison", landmark:"Red Rocks Amphitheatre", type:"Landmark", lat:39.6654, lng:-105.2057, clue:"Massive sandstone monoliths form the natural walls of this open-air venue near a mile-high capital."}
-    ],
-    "Florida": [
-      {city:"Orlando", landmark:"Magic Kingdom", type:"Landmark", lat:28.4177, lng:-81.5812, clue:"Six themed lands radiate out from a central castle at the most-visited theme park on Earth."},
-      {city:"Miami Beach", landmark:"South Beach", type:"Beach", lat:25.7825, lng:-80.1300, clue:"Art Deco hotels line the sand a few blocks from a strip known simply as 'Ocean Drive.'"},
-      {city:"Cape Canaveral", landmark:"Kennedy Space Center Launch Complex", type:"Landmark", lat:28.6084, lng:-80.6043, clue:"Rockets have lifted off from this coastal complex since the early days of the space program."}
-    ],
-    "Georgia": [
-      {city:"Atlanta", landmark:"Mercedes-Benz Stadium", type:"Stadium", lat:33.7554, lng:-84.4009, clue:"Its retractable roof is often compared to a camera aperture; it opened in 2017 in the South's biggest city."}
-    ],
-    "Hawaii": [
-      {city:"Honolulu", landmark:"Diamond Head", type:"Natural Feature", lat:21.2620, lng:-157.8056, clue:"A volcanic tuff cone with a hiking trail to its rim, overlooking a famous surf city."},
-      {city:"Honolulu", landmark:"Waikiki Beach", type:"Beach", lat:21.2793, lng:-157.8292, clue:"Catamarans and outrigger canoes line a curved beach beneath a dormant volcano's silhouette."}
-    ],
-    "Illinois": [
-      {city:"Chicago", landmark:"Millennium Park", type:"Park", lat:41.8826, lng:-87.6226, clue:"A giant reflective 'bean' sculpture anchors this lakefront park in the Midwest's largest city."},
-      {city:"Chicago", landmark:"Wrigley Field", type:"Stadium", lat:41.9484, lng:-87.6553, clue:"Ivy covers the outfield walls of this ballpark, one of the oldest in Major League Baseball."}
-    ],
-    "Louisiana": [
-      {city:"New Orleans", landmark:"French Quarter", type:"Downtown/Skyline", lat:29.9575, lng:-90.0628, clue:"Wrought-iron balconies and jazz clubs line the grid streets of this historic riverside district."}
-    ],
-    "Massachusetts": [
-      {city:"Boston", landmark:"Fenway Park", type:"Stadium", lat:42.3467, lng:-71.0972, clue:"Home to a famously tall left-field wall nicknamed after a color."}
-    ],
-    "Michigan": [
-      {city:"Detroit", landmark:"Downtown Detroit Riverfront", type:"Downtown/Skyline", lat:42.3290, lng:-83.0450, clue:"Skyscrapers along a river face another country directly across the water."}
-    ],
-    "Missouri": [
-      {city:"St. Louis", landmark:"Gateway Arch", type:"Landmark", lat:38.6247, lng:-90.1848, clue:"A stainless-steel arch nearly as tall as it is wide, marking a historic starting point west."}
-    ],
-    "Nevada": [
-      {city:"Las Vegas", landmark:"Bellagio & The Strip", type:"Landmark", lat:36.1126, lng:-115.1767, clue:"Fountains choreographed to music rise in front of a resort inspired by an Italian lakeside town."}
-    ],
-    "New York": [
-      {city:"New York City", landmark:"Central Park", type:"Park", lat:40.7812, lng:-73.9665, clue:"An 843-acre rectangle of green cut straight through the middle of a dense borough."},
-      {city:"Bronx", landmark:"Yankee Stadium", type:"Stadium", lat:40.8296, lng:-73.9262, clue:"This ballpark's monument park honors decades of pinstriped legends."}
-    ],
-    "Oregon": [
-      {city:"Bridal Veil", landmark:"Multnomah Falls", type:"Natural Feature", lat:45.5762, lng:-122.1158, clue:"Water drops over 600 feet in two tiers just off a historic highway near a major Pacific Northwest river."}
-    ],
-    "Pennsylvania": [
-      {city:"Philadelphia", landmark:"Independence Hall", type:"Landmark", lat:39.9496, lng:-75.1503, clue:"A colonial red-brick building where a founding document was debated and signed."}
-    ],
-    "Texas": [
-      {city:"Arlington", landmark:"AT&T Stadium", type:"Stadium", lat:32.7473, lng:-97.0945, clue:"A massive video board hangs above the field of this domed stadium once nicknamed 'Cowboys Stadium.'"},
-      {city:"Fort Worth", landmark:"Texas Motor Speedway", type:"Landmark", lat:33.0378, lng:-97.2822, clue:"A high-banked oval track hosts NASCAR races just north of a major metroplex."}
-    ],
-    "Washington": [
-      {city:"Seattle", landmark:"Space Needle", type:"Landmark", lat:47.6205, lng:-122.3493, clue:"A flying-saucer-topped observation tower built for a 1962 World's Fair."}
-    ]
-  };
+  "Alabama": [
+    {
+      "city": "Talladega",
+      "landmark": "Talladega Superspeedway",
+      "type": "Landmark",
+      "lat": 33.5719,
+      "lng": -86.0575,
+      "clue": "One of the largest oval tracks in stock car racing curves through rural farmland."
+    },
+    {
+      "city": "Mobile",
+      "landmark": "USS Alabama Battleship Memorial Park",
+      "type": "Landmark",
+      "lat": 30.6836,
+      "lng": -88.0142,
+      "clue": "A retired WWII battleship rests permanently in a coastal memorial park."
+    },
+    {
+      "city": "Birmingham",
+      "landmark": "Vulcan Park",
+      "type": "Landmark",
+      "lat": 33.4837,
+      "lng": -86.7791,
+      "clue": "A 56-foot iron statue of a forge god watches over this city from a ridgetop park."
+    },
+    {
+      "city": "Gulf Shores",
+      "landmark": "Gulf State Park Beach",
+      "type": "Beach",
+      "lat": 30.25,
+      "lng": -87.66,
+      "clue": "White sand dunes back a beach on the Gulf of Mexico near the state's southern tip."
+    },
+    {
+      "city": "Theodore",
+      "landmark": "Bellingrath Gardens",
+      "type": "Park",
+      "lat": 30.4108,
+      "lng": -88.1662,
+      "clue": "Formal gardens sprawl along a bend in a river delta south of a major port city."
+    }
+  ],
+  "Alaska": [
+    {
+      "city": "Denali National Park",
+      "landmark": "Denali",
+      "type": "Natural Feature",
+      "lat": 63.0692,
+      "lng": -151.007,
+      "clue": "North America's tallest peak rises over 20,000 feet in a vast wilderness park."
+    },
+    {
+      "city": "Juneau",
+      "landmark": "Mendenhall Glacier",
+      "type": "Natural Feature",
+      "lat": 58.4148,
+      "lng": -134.543,
+      "clue": "A river of ice spills from an icefield right to the edge of a state capital."
+    },
+    {
+      "city": "Palmer",
+      "landmark": "Matanuska Glacier",
+      "type": "Natural Feature",
+      "lat": 61.7911,
+      "lng": -147.725,
+      "clue": "A broad valley glacier is accessible right off a highway northeast of the state's largest city."
+    },
+    {
+      "city": "Seward",
+      "landmark": "Exit Glacier",
+      "type": "Natural Feature",
+      "lat": 60.1875,
+      "lng": -149.6314,
+      "clue": "A receding glacier tumbles down from an icefield near a fjord-carved coastal town."
+    },
+    {
+      "city": "Anchorage",
+      "landmark": "Downtown Anchorage",
+      "type": "Downtown/Skyline",
+      "lat": 61.2181,
+      "lng": -149.9003,
+      "clue": "Snow-capped peaks rise directly behind the skyline of the state's largest city on an inlet."
+    }
+  ],
+  "Arizona": [
+    {
+      "city": "Grand Canyon Village",
+      "landmark": "Grand Canyon South Rim",
+      "type": "Natural Feature",
+      "lat": 36.0544,
+      "lng": -112.1401,
+      "clue": "A mile-deep canyon carved by a river that also feeds six other U.S. states."
+    },
+    {
+      "city": "Monument Valley",
+      "landmark": "Monument Valley",
+      "type": "Natural Feature",
+      "lat": 36.9989,
+      "lng": -110.0985,
+      "clue": "Towering red sandstone buttes rise from a desert valley near the Utah border."
+    },
+    {
+      "city": "Page",
+      "landmark": "Horseshoe Bend",
+      "type": "Natural Feature",
+      "lat": 36.8791,
+      "lng": -111.5104,
+      "clue": "A dramatic river bend loops around a sandstone plateau near a reservoir town."
+    },
+    {
+      "city": "Phoenix",
+      "landmark": "Camelback Mountain",
+      "type": "Natural Feature",
+      "lat": 33.5152,
+      "lng": -111.9633,
+      "clue": "A camel-shaped mountain rises out of a sprawling desert metropolis."
+    },
+    {
+      "city": "Tucson",
+      "landmark": "Saguaro National Park",
+      "type": "Natural Feature",
+      "lat": 32.2967,
+      "lng": -110.7413,
+      "clue": "Forests of towering cacti cover the desert hills outside this southern city."
+    }
+  ],
+  "Arkansas": [
+    {
+      "city": "Hot Springs",
+      "landmark": "Bathhouse Row",
+      "type": "Landmark",
+      "lat": 34.5117,
+      "lng": -93.0554,
+      "clue": "Historic bathhouses line a row in this Ozark town, built around natural thermal springs."
+    },
+    {
+      "city": "Ozark",
+      "landmark": "Hawksbill Crag",
+      "type": "Natural Feature",
+      "lat": 35.9298,
+      "lng": -93.4527,
+      "clue": "A narrow rock outcrop juts out over a forested river valley in the Ozark Mountains."
+    },
+    {
+      "city": "Murfreesboro",
+      "landmark": "Crater of Diamonds State Park",
+      "type": "Natural Feature",
+      "lat": 34.0347,
+      "lng": -93.6789,
+      "clue": "Visitors dig for real diamonds in a plowed field atop an ancient volcanic crater."
+    },
+    {
+      "city": "Little Rock",
+      "landmark": "Clinton Presidential Library",
+      "type": "Landmark",
+      "lat": 34.7465,
+      "lng": -92.2496,
+      "clue": "A bridge-shaped building juts out over a river in the state capital."
+    },
+    {
+      "city": "Rogers",
+      "landmark": "Beaver Lake",
+      "type": "Natural Feature",
+      "lat": 36.4,
+      "lng": -93.9,
+      "clue": "A large reservoir with winding, forested shoreline sits in the northwest corner of the state."
+    }
+  ],
+  "California": [
+    {
+      "city": "San Francisco",
+      "landmark": "Golden Gate Park",
+      "type": "Park",
+      "lat": 37.7694,
+      "lng": -122.4862,
+      "clue": "This green sprawl is bigger than Central Park and hides a Dutch-style windmill near its western edge."
+    },
+    {
+      "city": "Anaheim",
+      "landmark": "Disneyland Park",
+      "type": "Landmark",
+      "lat": 33.8121,
+      "lng": -117.919,
+      "clue": "The original 'happiest place,' opened in 1955, still centers on a pastel castle."
+    },
+    {
+      "city": "Los Angeles",
+      "landmark": "Dodger Stadium",
+      "type": "Stadium",
+      "lat": 34.0739,
+      "lng": -118.24,
+      "clue": "A bowl-shaped ballpark tucked into a hillside, hosting baseball since the early 1960s."
+    },
+    {
+      "city": "Los Angeles",
+      "landmark": "Hollywood Sign",
+      "type": "Landmark",
+      "lat": 34.1341,
+      "lng": -118.3215,
+      "clue": "Giant white letters spell out a famous entertainment industry name on a hillside."
+    },
+    {
+      "city": "Yosemite Valley",
+      "landmark": "Half Dome",
+      "type": "Natural Feature",
+      "lat": 37.7459,
+      "lng": -119.5332,
+      "clue": "A granite dome sliced clean on one side towers over a glacially carved valley."
+    }
+  ],
+  "Colorado": [
+    {
+      "city": "Morrison",
+      "landmark": "Red Rocks Amphitheatre",
+      "type": "Landmark",
+      "lat": 39.6654,
+      "lng": -105.2057,
+      "clue": "Massive sandstone monoliths form the natural walls of this open-air venue near a mile-high capital."
+    },
+    {
+      "city": "Colorado Springs",
+      "landmark": "Pikes Peak",
+      "type": "Natural Feature",
+      "lat": 38.8409,
+      "lng": -105.0423,
+      "clue": "A fourteener you can drive to the summit of towers over a Front Range city."
+    },
+    {
+      "city": "Colorado Springs",
+      "landmark": "Garden of the Gods",
+      "type": "Natural Feature",
+      "lat": 38.8783,
+      "lng": -104.8719,
+      "clue": "Dramatic red rock fins rise from a park at the base of a famous peak."
+    },
+    {
+      "city": "Mesa Verde",
+      "landmark": "Mesa Verde Cliff Dwellings",
+      "type": "Landmark",
+      "lat": 37.2309,
+      "lng": -108.4618,
+      "clue": "Ancient cliff dwellings are tucked into canyon walls atop a high plateau."
+    },
+    {
+      "city": "Denver",
+      "landmark": "Union Station",
+      "type": "Downtown/Skyline",
+      "lat": 39.7527,
+      "lng": -105.0007,
+      "clue": "A historic train station anchors the edge of a mile-high downtown."
+    }
+  ],
+  "Connecticut": [
+    {
+      "city": "New Haven",
+      "landmark": "Yale University Old Campus",
+      "type": "Landmark",
+      "lat": 41.3111,
+      "lng": -72.9298,
+      "clue": "Gothic quads and a famous secret society tomb sit inside an Ivy League campus in this coastal city."
+    },
+    {
+      "city": "Mystic",
+      "landmark": "Mystic Seaport",
+      "type": "Landmark",
+      "lat": 41.3557,
+      "lng": -71.9676,
+      "clue": "Tall-masted historic ships are docked along a recreated 19th-century maritime village."
+    },
+    {
+      "city": "Madison",
+      "landmark": "Hammonasset Beach",
+      "type": "Beach",
+      "lat": 41.2649,
+      "lng": -72.5504,
+      "clue": "A long stretch of sand on the Sound is the state's largest public beach."
+    },
+    {
+      "city": "Hartford",
+      "landmark": "Bushnell Park",
+      "type": "Landmark",
+      "lat": 41.7658,
+      "lng": -72.6734,
+      "clue": "A gold-domed capitol overlooks a historic public park in the state capital."
+    },
+    {
+      "city": "East Haddam",
+      "landmark": "Gillette Castle",
+      "type": "Landmark",
+      "lat": 41.4423,
+      "lng": -72.4256,
+      "clue": "A fieldstone castle built by an actor overlooks a river valley."
+    }
+  ],
+  "Delaware": [
+    {
+      "city": "Rehoboth Beach",
+      "landmark": "Rehoboth Beach Boardwalk",
+      "type": "Beach",
+      "lat": 38.7009,
+      "lng": -75.076,
+      "clue": "Nicknamed 'the Nation's Summer Capital' for its proximity to Washington, D.C."
+    },
+    {
+      "city": "Lewes",
+      "landmark": "Cape Henlopen",
+      "type": "Beach",
+      "lat": 38.8007,
+      "lng": -75.091,
+      "clue": "Dunes and a WWII observation tower mark the point where a bay meets the ocean."
+    },
+    {
+      "city": "Winterthur",
+      "landmark": "Winterthur Gardens",
+      "type": "Park",
+      "lat": 39.8009,
+      "lng": -75.5993,
+      "clue": "A former estate's naturalistic gardens sprawl across rolling hills."
+    },
+    {
+      "city": "Dover",
+      "landmark": "Dover International Speedway",
+      "type": "Landmark",
+      "lat": 39.1153,
+      "lng": -75.5277,
+      "clue": "A concrete oval nicknamed the 'Monster Mile' sits near the state capital."
+    },
+    {
+      "city": "Pea Patch Island",
+      "landmark": "Fort Delaware",
+      "type": "Landmark",
+      "lat": 39.5919,
+      "lng": -75.5716,
+      "clue": "A star-shaped Civil War-era fort occupies its own small island in a river."
+    }
+  ],
+  "Florida": [
+    {
+      "city": "Orlando",
+      "landmark": "Magic Kingdom",
+      "type": "Landmark",
+      "lat": 28.4177,
+      "lng": -81.5812,
+      "clue": "Six themed lands radiate out from a central castle at the most-visited theme park on Earth."
+    },
+    {
+      "city": "Miami Beach",
+      "landmark": "South Beach",
+      "type": "Beach",
+      "lat": 25.7825,
+      "lng": -80.13,
+      "clue": "Art Deco hotels line the sand a few blocks from a strip known simply as 'Ocean Drive.'"
+    },
+    {
+      "city": "Cape Canaveral",
+      "landmark": "Kennedy Space Center Launch Complex",
+      "type": "Landmark",
+      "lat": 28.6084,
+      "lng": -80.6043,
+      "clue": "Rockets have lifted off from this coastal complex since the early days of the space program."
+    },
+    {
+      "city": "Everglades City",
+      "landmark": "Everglades National Park",
+      "type": "Natural Feature",
+      "lat": 25.4663,
+      "lng": -80.7595,
+      "clue": "A vast subtropical wetland of sawgrass and mangroves stretches to the horizon."
+    },
+    {
+      "city": "Miami",
+      "landmark": "Downtown Miami",
+      "type": "Downtown/Skyline",
+      "lat": 25.7743,
+      "lng": -80.1937,
+      "clue": "A dense cluster of waterfront skyscrapers sits between a bay and a barrier island."
+    }
+  ],
+  "Georgia": [
+    {
+      "city": "Atlanta",
+      "landmark": "Mercedes-Benz Stadium",
+      "type": "Stadium",
+      "lat": 33.7554,
+      "lng": -84.4009,
+      "clue": "Its retractable roof is often compared to a camera aperture; it opened in 2017 in the South's biggest city."
+    },
+    {
+      "city": "Stone Mountain",
+      "landmark": "Stone Mountain",
+      "type": "Natural Feature",
+      "lat": 33.8055,
+      "lng": -84.1449,
+      "clue": "A massive granite dome carved with a memorial rises from the forest east of a capital city."
+    },
+    {
+      "city": "Tybee Island",
+      "landmark": "Tybee Island Beach",
+      "type": "Beach",
+      "lat": 32.0009,
+      "lng": -80.842,
+      "clue": "A lighthouse and a wide beach mark the barrier island just outside a historic port city."
+    },
+    {
+      "city": "Savannah",
+      "landmark": "Savannah Historic District",
+      "type": "Downtown/Skyline",
+      "lat": 32.0809,
+      "lng": -81.0912,
+      "clue": "Oak-lined squares draped in Spanish moss form a grid across a historic riverside city."
+    },
+    {
+      "city": "Dawsonville",
+      "landmark": "Amicalola Falls",
+      "type": "Natural Feature",
+      "lat": 34.5573,
+      "lng": -84.2461,
+      "clue": "The tallest waterfall east of the Mississippi drops in cascades near a famous hiking trail's start."
+    }
+  ],
+  "Hawaii": [
+    {
+      "city": "Honolulu",
+      "landmark": "Diamond Head",
+      "type": "Natural Feature",
+      "lat": 21.262,
+      "lng": -157.8056,
+      "clue": "A volcanic tuff cone with a hiking trail to its rim overlooks a famous surf city."
+    },
+    {
+      "city": "Honolulu",
+      "landmark": "Waikiki Beach",
+      "type": "Beach",
+      "lat": 21.2793,
+      "lng": -157.8292,
+      "clue": "Catamarans and outrigger canoes line a curved beach beneath a dormant volcano's silhouette."
+    },
+    {
+      "city": "Kauai",
+      "landmark": "Na Pali Coast",
+      "type": "Natural Feature",
+      "lat": 22.1833,
+      "lng": -159.5667,
+      "clue": "Emerald, fluted cliffs plunge into the sea along a roadless coastline."
+    },
+    {
+      "city": "Maui",
+      "landmark": "Haleakala Crater",
+      "type": "Natural Feature",
+      "lat": 20.7097,
+      "lng": -156.2533,
+      "clue": "A massive volcanic crater above the clouds is famous for sunrise views."
+    },
+    {
+      "city": "Hawaii Volcanoes National Park",
+      "landmark": "Kilauea Caldera",
+      "type": "Natural Feature",
+      "lat": 19.4069,
+      "lng": -155.2834,
+      "clue": "An active volcanic caldera steams within a national park on the youngest island in the chain."
+    }
+  ],
+  "Idaho": [
+    {
+      "city": "Twin Falls",
+      "landmark": "Shoshone Falls",
+      "type": "Natural Feature",
+      "lat": 42.5938,
+      "lng": -114.4001,
+      "clue": "Nicknamed the 'Niagara of the West,' this waterfall drops over 200 feet near a river canyon."
+    },
+    {
+      "city": "Sun Valley",
+      "landmark": "Sun Valley Resort",
+      "type": "Landmark",
+      "lat": 43.6971,
+      "lng": -114.3517,
+      "clue": "One of the country's first ski resorts sits in a mountain valley."
+    },
+    {
+      "city": "Arco",
+      "landmark": "Craters of the Moon",
+      "type": "Natural Feature",
+      "lat": 43.4166,
+      "lng": -113.5163,
+      "clue": "A stark field of black volcanic rock and cinder cones resembles a lunar landscape."
+    },
+    {
+      "city": "Boise",
+      "landmark": "Idaho State Capitol",
+      "type": "Downtown/Skyline",
+      "lat": 43.6187,
+      "lng": -116.2146,
+      "clue": "A sandstone capitol with a distinct dome anchors a foothill city along a river."
+    },
+    {
+      "city": "Stanley",
+      "landmark": "Sawtooth Mountains",
+      "type": "Natural Feature",
+      "lat": 44.2166,
+      "lng": -114.8719,
+      "clue": "Jagged granite peaks give this mountain range its serrated name."
+    }
+  ],
+  "Illinois": [
+    {
+      "city": "Chicago",
+      "landmark": "Millennium Park",
+      "type": "Park",
+      "lat": 41.8826,
+      "lng": -87.6226,
+      "clue": "A giant reflective 'bean' sculpture anchors this lakefront park in the Midwest's largest city."
+    },
+    {
+      "city": "Chicago",
+      "landmark": "Wrigley Field",
+      "type": "Stadium",
+      "lat": 41.9484,
+      "lng": -87.6553,
+      "clue": "Ivy covers the outfield walls of this ballpark, one of the oldest in Major League Baseball."
+    },
+    {
+      "city": "Chicago",
+      "landmark": "Willis Tower",
+      "type": "Downtown/Skyline",
+      "lat": 41.8789,
+      "lng": -87.6359,
+      "clue": "A black super-tall skyscraper anchors the skyline of the Midwest's largest city on a lake."
+    },
+    {
+      "city": "Chicago",
+      "landmark": "Navy Pier",
+      "type": "Landmark",
+      "lat": 41.8917,
+      "lng": -87.6086,
+      "clue": "A pier lined with a Ferris wheel juts far out into a Great Lake."
+    },
+    {
+      "city": "Utica",
+      "landmark": "Starved Rock State Park",
+      "type": "Natural Feature",
+      "lat": 41.3186,
+      "lng": -88.9989,
+      "clue": "Sandstone canyons and waterfalls line a river bluff downstate."
+    }
+  ],
+  "Indiana": [
+    {
+      "city": "Indianapolis",
+      "landmark": "Indianapolis Motor Speedway",
+      "type": "Landmark",
+      "lat": 39.795,
+      "lng": -86.2354,
+      "clue": "A 2.5-mile oval hosts the 'Greatest Spectacle in Racing' every Memorial Day weekend."
+    },
+    {
+      "city": "Porter",
+      "landmark": "Indiana Dunes",
+      "type": "Natural Feature",
+      "lat": 41.6533,
+      "lng": -87.0524,
+      "clue": "Tall sand dunes rise along the southern shore of a Great Lake."
+    },
+    {
+      "city": "Indianapolis",
+      "landmark": "White River State Park",
+      "type": "Downtown/Skyline",
+      "lat": 39.7654,
+      "lng": -86.1661,
+      "clue": "A canal walk and museums cluster near downtown in the state capital."
+    },
+    {
+      "city": "Notre Dame",
+      "landmark": "Notre Dame Golden Dome",
+      "type": "Landmark",
+      "lat": 41.7031,
+      "lng": -86.2394,
+      "clue": "A golden dome tops the main administration building of a famous Catholic university."
+    },
+    {
+      "city": "French Lick",
+      "landmark": "French Lick Resort",
+      "type": "Landmark",
+      "lat": 38.5506,
+      "lng": -86.6197,
+      "clue": "A historic domed casino and hotel sits in a small spa town in the hills."
+    }
+  ],
+  "Iowa": [
+    {
+      "city": "Dyersville",
+      "landmark": "Field of Dreams",
+      "type": "Landmark",
+      "lat": 42.4864,
+      "lng": -91.1201,
+      "clue": "A baseball diamond cut into a cornfield became famous after a 1989 movie about ghosts of the game."
+    },
+    {
+      "city": "Des Moines",
+      "landmark": "Iowa State Fairgrounds",
+      "type": "Landmark",
+      "lat": 41.6197,
+      "lng": -93.5697,
+      "clue": "One of the largest state fairgrounds in the country hosts a famous butter cow every summer."
+    },
+    {
+      "city": "Harpers Ferry",
+      "landmark": "Effigy Mounds",
+      "type": "Natural Feature",
+      "lat": 43.0928,
+      "lng": -91.1918,
+      "clue": "Ancient earthen mounds shaped like animals overlook a bluff above the Mississippi."
+    },
+    {
+      "city": "Winterset",
+      "landmark": "Bridges of Madison County",
+      "type": "Landmark",
+      "lat": 41.3305,
+      "lng": -94.0111,
+      "clue": "Historic covered wooden bridges cross creeks in a rural county made famous by a novel."
+    },
+    {
+      "city": "Urbandale",
+      "landmark": "Living History Farms",
+      "type": "Landmark",
+      "lat": 41.6297,
+      "lng": -93.7719,
+      "clue": "A recreated 1900s farm town sits just outside the state capital."
+    }
+  ],
+  "Kansas": [
+    {
+      "city": "Oakley",
+      "landmark": "Monument Rocks",
+      "type": "Natural Feature",
+      "lat": 38.8961,
+      "lng": -100.7455,
+      "clue": "Chalk pyramids rise up to 70 feet from the open prairie, among the first National Natural Landmarks."
+    },
+    {
+      "city": "Great Bend",
+      "landmark": "Cheyenne Bottoms",
+      "type": "Natural Feature",
+      "lat": 38.4833,
+      "lng": -98.6667,
+      "clue": "A vast wetland basin is one of the most important shorebird migration stops in the country."
+    },
+    {
+      "city": "Greensburg",
+      "landmark": "Big Well",
+      "type": "Landmark",
+      "lat": 37.6039,
+      "lng": -99.2986,
+      "clue": "A massive hand-dug well was once the largest of its kind in the world."
+    },
+    {
+      "city": "Kansas City",
+      "landmark": "Kansas Speedway",
+      "type": "Landmark",
+      "lat": 39.115,
+      "lng": -94.8306,
+      "clue": "A modern oval track sits beside a shopping and entertainment district near the state border."
+    },
+    {
+      "city": "Council Grove",
+      "landmark": "Flint Hills",
+      "type": "Natural Feature",
+      "lat": 38.6614,
+      "lng": -96.4931,
+      "clue": "Rolling, treeless tallgrass prairie hills stretch across the eastern part of the state."
+    }
+  ],
+  "Kentucky": [
+    {
+      "city": "Louisville",
+      "landmark": "Churchill Downs",
+      "type": "Landmark",
+      "lat": 38.2021,
+      "lng": -85.7693,
+      "clue": "Twin spires crown the grandstand of the track that hosts a famous 'Run for the Roses' each May."
+    },
+    {
+      "city": "Mammoth Cave National Park",
+      "landmark": "Mammoth Cave",
+      "type": "Natural Feature",
+      "lat": 37.1862,
+      "lng": -86.1,
+      "clue": "The longest known cave system in the world winds beneath forested hills."
+    },
+    {
+      "city": "Slade",
+      "landmark": "Red River Gorge",
+      "type": "Natural Feature",
+      "lat": 37.7861,
+      "lng": -83.6764,
+      "clue": "Sandstone arches and cliffs cut through a rugged forest canyon."
+    },
+    {
+      "city": "Lexington",
+      "landmark": "Kentucky Horse Park",
+      "type": "Landmark",
+      "lat": 38.1789,
+      "lng": -84.6144,
+      "clue": "Rolling bluegrass paddocks and a horse-themed park surround this equestrian capital."
+    },
+    {
+      "city": "Corbin",
+      "landmark": "Cumberland Falls",
+      "type": "Natural Feature",
+      "lat": 36.8309,
+      "lng": -84.3453,
+      "clue": "A wide waterfall occasionally produces a rare 'moonbow' at night."
+    }
+  ],
+  "Louisiana": [
+    {
+      "city": "New Orleans",
+      "landmark": "French Quarter",
+      "type": "Downtown/Skyline",
+      "lat": 29.9575,
+      "lng": -90.0628,
+      "clue": "Wrought-iron balconies and jazz clubs line the grid streets of this historic riverside district."
+    },
+    {
+      "city": "Baton Rouge",
+      "landmark": "Atchafalaya Basin",
+      "type": "Natural Feature",
+      "lat": 30.6666,
+      "lng": -91.6499,
+      "clue": "The largest wetland swamp in the U.S. is filled with cypress trees draped in Spanish moss."
+    },
+    {
+      "city": "Marrero",
+      "landmark": "Jean Lafitte National Park",
+      "type": "Natural Feature",
+      "lat": 29.7784,
+      "lng": -90.117,
+      "clue": "Boardwalks wind through a bayou swamp just south of a major port city."
+    },
+    {
+      "city": "Baton Rouge",
+      "landmark": "Louisiana State Capitol",
+      "type": "Landmark",
+      "lat": 30.4571,
+      "lng": -91.1874,
+      "clue": "The tallest state capitol building in the country rises above the Mississippi River."
+    },
+    {
+      "city": "Metairie",
+      "landmark": "Lake Pontchartrain Causeway",
+      "type": "Landmark",
+      "lat": 30.1962,
+      "lng": -90.1073,
+      "clue": "The longest bridge over a body of water in the world stretches nearly 24 miles across a lake."
+    }
+  ],
+  "Maine": [
+    {
+      "city": "Bar Harbor",
+      "landmark": "Cadillac Mountain",
+      "type": "Natural Feature",
+      "lat": 44.3529,
+      "lng": -68.2249,
+      "clue": "The first place to see sunrise in the continental U.S. sits atop this granite peak in a rocky coastal park."
+    },
+    {
+      "city": "Cape Elizabeth",
+      "landmark": "Portland Head Light",
+      "type": "Landmark",
+      "lat": 43.6229,
+      "lng": -70.2076,
+      "clue": "One of the most photographed lighthouses in the country sits on a rocky point."
+    },
+    {
+      "city": "Baxter State Park",
+      "landmark": "Mount Katahdin",
+      "type": "Natural Feature",
+      "lat": 45.9044,
+      "lng": -68.9214,
+      "clue": "The northern terminus of a famous 2,000-mile hiking trail sits atop this remote peak."
+    },
+    {
+      "city": "Old Orchard Beach",
+      "landmark": "Old Orchard Beach",
+      "type": "Beach",
+      "lat": 43.5182,
+      "lng": -70.3814,
+      "clue": "A classic New England beach town with a pier and amusement park draws summer crowds."
+    },
+    {
+      "city": "Greenville",
+      "landmark": "Moosehead Lake",
+      "type": "Natural Feature",
+      "lat": 45.6167,
+      "lng": -69.6667,
+      "clue": "The largest lake entirely within the state is surrounded by dense north woods."
+    }
+  ],
+  "Maryland": [
+    {
+      "city": "Baltimore",
+      "landmark": "Inner Harbor",
+      "type": "Downtown/Skyline",
+      "lat": 39.2827,
+      "lng": -76.6091,
+      "clue": "A historic seaport turned waterfront promenade, ringed by an aquarium and a science center."
+    },
+    {
+      "city": "Annapolis",
+      "landmark": "Chesapeake Bay Bridge",
+      "type": "Landmark",
+      "lat": 38.9942,
+      "lng": -76.3819,
+      "clue": "A long twin-span bridge crosses a wide bay connecting two halves of the state."
+    },
+    {
+      "city": "Assateague Island",
+      "landmark": "Assateague Island Beach",
+      "type": "Beach",
+      "lat": 38.05,
+      "lng": -75.15,
+      "clue": "Wild horses roam the dunes of this barrier island beach."
+    },
+    {
+      "city": "Annapolis",
+      "landmark": "U.S. Naval Academy",
+      "type": "Landmark",
+      "lat": 38.9829,
+      "lng": -76.4789,
+      "clue": "A domed chapel anchors a waterfront military academy in the state capital."
+    },
+    {
+      "city": "Sharpsburg",
+      "landmark": "Antietam National Battlefield",
+      "type": "Landmark",
+      "lat": 39.4756,
+      "lng": -77.7422,
+      "clue": "Open farm fields and a white church mark the site of the bloodiest single day in American military history."
+    }
+  ],
+  "Massachusetts": [
+    {
+      "city": "Boston",
+      "landmark": "Fenway Park",
+      "type": "Stadium",
+      "lat": 42.3467,
+      "lng": -71.0972,
+      "clue": "Home to a famously tall left-field wall nicknamed after a color."
+    },
+    {
+      "city": "Boston",
+      "landmark": "Boston Common",
+      "type": "Park",
+      "lat": 42.3554,
+      "lng": -71.0655,
+      "clue": "A historic red-brick walking trail connects sites around the oldest public park in the country."
+    },
+    {
+      "city": "Eastham",
+      "landmark": "Cape Cod National Seashore",
+      "type": "Beach",
+      "lat": 41.8402,
+      "lng": -69.9769,
+      "clue": "Sweeping dune-backed beaches line the inner curve of a hook-shaped peninsula."
+    },
+    {
+      "city": "Cambridge",
+      "landmark": "Harvard Yard",
+      "type": "Landmark",
+      "lat": 42.3744,
+      "lng": -71.1169,
+      "clue": "A tree-lined quad forms the historic heart of the oldest university in the country."
+    },
+    {
+      "city": "Plymouth",
+      "landmark": "Plymouth Rock",
+      "type": "Landmark",
+      "lat": 41.9584,
+      "lng": -70.662,
+      "clue": "A small boulder marks the traditional landing site of early English colonists."
+    }
+  ],
+  "Michigan": [
+    {
+      "city": "Detroit",
+      "landmark": "Downtown Detroit Riverfront",
+      "type": "Downtown/Skyline",
+      "lat": 42.329,
+      "lng": -83.045,
+      "clue": "Skyscrapers along a river face another country directly across the water."
+    },
+    {
+      "city": "Mackinaw City",
+      "landmark": "Mackinac Bridge",
+      "type": "Landmark",
+      "lat": 45.8171,
+      "lng": -84.7278,
+      "clue": "A five-mile suspension bridge links two peninsulas over a strait between two Great Lakes."
+    },
+    {
+      "city": "Empire",
+      "landmark": "Sleeping Bear Dunes",
+      "type": "Natural Feature",
+      "lat": 44.8802,
+      "lng": -86.0169,
+      "clue": "Massive perched sand dunes tower hundreds of feet above a Great Lake shoreline."
+    },
+    {
+      "city": "Munising",
+      "landmark": "Pictured Rocks",
+      "type": "Natural Feature",
+      "lat": 46.5606,
+      "lng": -86.509,
+      "clue": "Colorful sandstone cliffs streaked with mineral stains rise along a Great Lake shore."
+    },
+    {
+      "city": "Ann Arbor",
+      "landmark": "Michigan Stadium",
+      "type": "Stadium",
+      "lat": 42.2658,
+      "lng": -83.7487,
+      "clue": "One of the largest football stadiums in the country is nicknamed 'The Big House.'"
+    }
+  ],
+  "Minnesota": [
+    {
+      "city": "Bloomington",
+      "landmark": "Mall of America",
+      "type": "Landmark",
+      "lat": 44.8548,
+      "lng": -93.2422,
+      "clue": "One of the largest shopping malls in the country holds a full indoor amusement park under its roof."
+    },
+    {
+      "city": "International Falls",
+      "landmark": "Voyageurs National Park",
+      "type": "Natural Feature",
+      "lat": 48.4839,
+      "lng": -92.8386,
+      "clue": "Thousands of interconnected lakes and forested islands line the Canadian border."
+    },
+    {
+      "city": "Minneapolis",
+      "landmark": "Stone Arch Bridge",
+      "type": "Downtown/Skyline",
+      "lat": 44.9812,
+      "lng": -93.2566,
+      "clue": "A historic stone bridge crosses a river gorge with a waterfall right beside downtown."
+    },
+    {
+      "city": "Two Harbors",
+      "landmark": "Split Rock Lighthouse",
+      "type": "Landmark",
+      "lat": 47.2003,
+      "lng": -91.3675,
+      "clue": "A lighthouse perches on a cliff overlooking the largest of the Great Lakes."
+    },
+    {
+      "city": "Park Rapids",
+      "landmark": "Itasca State Park",
+      "type": "Natural Feature",
+      "lat": 47.1932,
+      "lng": -95.204,
+      "clue": "The headwaters of a famous long river begin as a small stream at this lake."
+    }
+  ],
+  "Mississippi": [
+    {
+      "city": "Biloxi",
+      "landmark": "Biloxi Beach",
+      "type": "Beach",
+      "lat": 30.396,
+      "lng": -88.8853,
+      "clue": "Man-made white sand stretches for miles along this Gulf Coast city known for casinos and seafood."
+    },
+    {
+      "city": "Vicksburg",
+      "landmark": "Vicksburg National Military Park",
+      "type": "Landmark",
+      "lat": 32.3466,
+      "lng": -90.8501,
+      "clue": "Rolling hills dotted with monuments overlook a bend in the Mississippi River."
+    },
+    {
+      "city": "Natchez",
+      "landmark": "Natchez Bluffs",
+      "type": "Downtown/Skyline",
+      "lat": 31.5604,
+      "lng": -91.4032,
+      "clue": "Antebellum mansions line a bluff high above a bend in the Mississippi River."
+    },
+    {
+      "city": "Ocean Springs",
+      "landmark": "Gulf Islands National Seashore",
+      "type": "Beach",
+      "lat": 30.3833,
+      "lng": -88.8,
+      "clue": "Barrier islands with white sand beaches sit just offshore from the Gulf Coast."
+    },
+    {
+      "city": "Jackson",
+      "landmark": "Mississippi State Capitol",
+      "type": "Landmark",
+      "lat": 32.3038,
+      "lng": -90.1821,
+      "clue": "A gold-domed capitol building rises above the state's largest city."
+    }
+  ],
+  "Missouri": [
+    {
+      "city": "St. Louis",
+      "landmark": "Gateway Arch",
+      "type": "Landmark",
+      "lat": 38.6247,
+      "lng": -90.1848,
+      "clue": "A stainless-steel arch nearly as tall as it is wide marks a historic starting point west."
+    },
+    {
+      "city": "Osage Beach",
+      "landmark": "Lake of the Ozarks",
+      "type": "Natural Feature",
+      "lat": 38.1451,
+      "lng": -92.6538,
+      "clue": "A sprawling, dendritic reservoir with hundreds of miles of shoreline winds through the Ozark hills."
+    },
+    {
+      "city": "Branson",
+      "landmark": "Table Rock Lake",
+      "type": "Natural Feature",
+      "lat": 36.6437,
+      "lng": -93.2185,
+      "clue": "A clear Ozark lake sits beside a strip famous for country music theaters."
+    },
+    {
+      "city": "Kansas City",
+      "landmark": "Union Station",
+      "type": "Downtown/Skyline",
+      "lat": 39.0847,
+      "lng": -94.5858,
+      "clue": "A grand Beaux-Arts train station sits at the edge of downtown near a fountain-filled city."
+    },
+    {
+      "city": "Belleview",
+      "landmark": "Elephant Rocks State Park",
+      "type": "Natural Feature",
+      "lat": 37.6167,
+      "lng": -90.6928,
+      "clue": "Giant rounded granite boulders resemble a train of elephants in a state park."
+    }
+  ],
+  "Montana": [
+    {
+      "city": "West Glacier",
+      "landmark": "Lake McDonald",
+      "type": "Natural Feature",
+      "lat": 48.5762,
+      "lng": -113.8848,
+      "clue": "A turquoise glacial lake stretches beneath jagged peaks along the 'Going-to-the-Sun Road.'"
+    },
+    {
+      "city": "Glacier National Park",
+      "landmark": "Logan Pass",
+      "type": "Natural Feature",
+      "lat": 48.696,
+      "lng": -113.718,
+      "clue": "A high mountain pass connects two sides of a glacier-carved park via a famous scenic road."
+    },
+    {
+      "city": "Red Lodge",
+      "landmark": "Beartooth Highway",
+      "type": "Natural Feature",
+      "lat": 45,
+      "lng": -109.4667,
+      "clue": "A scenic highway climbs switchbacks to nearly 11,000 feet through alpine tundra."
+    },
+    {
+      "city": "Gardiner",
+      "landmark": "Mammoth Hot Springs",
+      "type": "Natural Feature",
+      "lat": 44.9772,
+      "lng": -110.7042,
+      "clue": "Terraced limestone hot spring formations sit near the north entrance of the world's first national park."
+    },
+    {
+      "city": "Fort Smith",
+      "landmark": "Bighorn Canyon",
+      "type": "Natural Feature",
+      "lat": 45.3167,
+      "lng": -108.2167,
+      "clue": "A dramatic river canyon reservoir cuts through the plains near a neighboring state's border."
+    }
+  ],
+  "Nebraska": [
+    {
+      "city": "Bayard",
+      "landmark": "Chimney Rock",
+      "type": "Natural Feature",
+      "lat": 41.7043,
+      "lng": -103.3479,
+      "clue": "A slender rock spire that guided wagon trains along the Oregon Trail still juts from the plains."
+    },
+    {
+      "city": "Gering",
+      "landmark": "Scotts Bluff",
+      "type": "Natural Feature",
+      "lat": 41.8306,
+      "lng": -103.7086,
+      "clue": "A massive bluff rising from the plains served as a landmark for wagon trains on the Oregon Trail."
+    },
+    {
+      "city": "Alliance",
+      "landmark": "Carhenge",
+      "type": "Landmark",
+      "lat": 42.145,
+      "lng": -102.8632,
+      "clue": "Vintage automobiles are arranged in a circle to mimic an ancient stone monument."
+    },
+    {
+      "city": "Omaha",
+      "landmark": "Downtown Omaha Riverfront",
+      "type": "Downtown/Skyline",
+      "lat": 41.2565,
+      "lng": -95.9345,
+      "clue": "A pedestrian bridge arcs over a river connecting two states near downtown."
+    },
+    {
+      "city": "Valentine",
+      "landmark": "Nebraska Sandhills",
+      "type": "Natural Feature",
+      "lat": 42.875,
+      "lng": -100.55,
+      "clue": "Grass-covered sand dunes roll for miles across the north-central part of the state."
+    }
+  ],
+  "Nevada": [
+    {
+      "city": "Las Vegas",
+      "landmark": "Bellagio & The Strip",
+      "type": "Landmark",
+      "lat": 36.1126,
+      "lng": -115.1767,
+      "clue": "Fountains choreographed to music rise in front of a resort inspired by an Italian lakeside town."
+    },
+    {
+      "city": "Boulder City",
+      "landmark": "Hoover Dam",
+      "type": "Landmark",
+      "lat": 36.0161,
+      "lng": -114.7377,
+      "clue": "A massive concrete dam arcs across a narrow desert canyon on the Colorado River."
+    },
+    {
+      "city": "South Lake Tahoe",
+      "landmark": "Lake Tahoe",
+      "type": "Natural Feature",
+      "lat": 38.9399,
+      "lng": -119.9772,
+      "clue": "A deep alpine lake straddles the border of two states in the Sierra Nevada."
+    },
+    {
+      "city": "Las Vegas",
+      "landmark": "Red Rock Canyon",
+      "type": "Natural Feature",
+      "lat": 36.1357,
+      "lng": -115.4267,
+      "clue": "Striped red sandstone cliffs rise just west of the desert casino city."
+    },
+    {
+      "city": "Reno",
+      "landmark": "Downtown Reno",
+      "type": "Downtown/Skyline",
+      "lat": 39.5296,
+      "lng": -119.8138,
+      "clue": "A small casino skyline sits along a river in the shadow of the Sierra Nevada."
+    }
+  ],
+  "New Hampshire": [
+    {
+      "city": "Mount Washington",
+      "landmark": "Mount Washington Summit",
+      "type": "Natural Feature",
+      "lat": 44.2706,
+      "lng": -71.3033,
+      "clue": "Home to some of the world's most extreme recorded winds, this is the highest peak in the Northeast."
+    },
+    {
+      "city": "Franconia",
+      "landmark": "Franconia Notch",
+      "type": "Natural Feature",
+      "lat": 44.1567,
+      "lng": -71.6822,
+      "clue": "A dramatic mountain pass with a flume gorge cuts through the White Mountains."
+    },
+    {
+      "city": "Hampton",
+      "landmark": "Hampton Beach",
+      "type": "Beach",
+      "lat": 42.9012,
+      "lng": -70.8106,
+      "clue": "A classic boardwalk beach town sits along the state's short stretch of Atlantic coastline."
+    },
+    {
+      "city": "Wolfeboro",
+      "landmark": "Lake Winnipesaukee",
+      "type": "Natural Feature",
+      "lat": 43.6167,
+      "lng": -71.3333,
+      "clue": "The largest lake in the state is dotted with hundreds of small islands."
+    },
+    {
+      "city": "Hanover",
+      "landmark": "Dartmouth Green",
+      "type": "Landmark",
+      "lat": 43.7044,
+      "lng": -72.2887,
+      "clue": "A large rectangular green anchors the campus of an Ivy League college on a riverbank."
+    }
+  ],
+  "New Jersey": [
+    {
+      "city": "Atlantic City",
+      "landmark": "Atlantic City Boardwalk",
+      "type": "Beach",
+      "lat": 39.3643,
+      "lng": -74.4229,
+      "clue": "America's first oceanfront boardwalk stretches past casinos in this Jersey Shore city."
+    },
+    {
+      "city": "Cape May",
+      "landmark": "Cape May Lighthouse",
+      "type": "Landmark",
+      "lat": 38.9315,
+      "lng": -74.9588,
+      "clue": "A red-and-white striped lighthouse marks the southern tip of the state at the mouth of a bay."
+    },
+    {
+      "city": "Jersey City",
+      "landmark": "Liberty State Park",
+      "type": "Landmark",
+      "lat": 40.701,
+      "lng": -74.0454,
+      "clue": "A waterfront park offers a straight-on view of a famous copper statue across the harbor."
+    },
+    {
+      "city": "Wildwood",
+      "landmark": "Wildwood Beach",
+      "type": "Beach",
+      "lat": 38.9909,
+      "lng": -74.8154,
+      "clue": "A wide beach fronts one of the longest boardwalks on the Jersey Shore."
+    },
+    {
+      "city": "Paterson",
+      "landmark": "Great Falls",
+      "type": "Natural Feature",
+      "lat": 40.9168,
+      "lng": -74.1811,
+      "clue": "A powerful waterfall drops through a rocky gorge in the middle of an industrial city."
+    }
+  ],
+  "New Mexico": [
+    {
+      "city": "Alamogordo",
+      "landmark": "White Sands National Park",
+      "type": "Natural Feature",
+      "lat": 32.7871,
+      "lng": -106.1734,
+      "clue": "Wave-like dunes of pure white gypsum sand stretch across a desert basin."
+    },
+    {
+      "city": "Carlsbad",
+      "landmark": "Carlsbad Caverns",
+      "type": "Natural Feature",
+      "lat": 32.1479,
+      "lng": -104.5567,
+      "clue": "A massive cave system with an enormous natural entrance opens onto the Chihuahuan Desert."
+    },
+    {
+      "city": "Taos",
+      "landmark": "Taos Pueblo",
+      "type": "Landmark",
+      "lat": 36.4358,
+      "lng": -105.5453,
+      "clue": "Multi-story adobe buildings, continuously inhabited for a thousand years, sit below a mountain range."
+    },
+    {
+      "city": "Shiprock",
+      "landmark": "Shiprock",
+      "type": "Natural Feature",
+      "lat": 36.6857,
+      "lng": -108.8399,
+      "clue": "A dramatic volcanic rock formation rises abruptly from the desert on tribal land."
+    },
+    {
+      "city": "Santa Fe",
+      "landmark": "Santa Fe Plaza",
+      "type": "Downtown/Skyline",
+      "lat": 35.687,
+      "lng": -105.9378,
+      "clue": "Adobe-style buildings surround a historic plaza in the oldest state capital in the country."
+    }
+  ],
+  "New York": [
+    {
+      "city": "New York City",
+      "landmark": "Central Park",
+      "type": "Park",
+      "lat": 40.7812,
+      "lng": -73.9665,
+      "clue": "An 843-acre rectangle of green cut straight through the middle of a dense borough."
+    },
+    {
+      "city": "Bronx",
+      "landmark": "Yankee Stadium",
+      "type": "Stadium",
+      "lat": 40.8296,
+      "lng": -73.9262,
+      "clue": "This ballpark's monument park honors decades of pinstriped legends."
+    },
+    {
+      "city": "Niagara Falls",
+      "landmark": "Niagara Falls",
+      "type": "Natural Feature",
+      "lat": 43.0828,
+      "lng": -79.0742,
+      "clue": "Massive curtains of water plunge over a horseshoe-shaped falls on the Canadian border."
+    },
+    {
+      "city": "New York City",
+      "landmark": "Statue of Liberty",
+      "type": "Landmark",
+      "lat": 40.6892,
+      "lng": -74.0445,
+      "clue": "A copper statue of a robed woman holding a torch stands on a small island in a harbor."
+    },
+    {
+      "city": "Lake Placid",
+      "landmark": "Adirondack High Peaks",
+      "type": "Natural Feature",
+      "lat": 44.2795,
+      "lng": -73.9799,
+      "clue": "A resort village that hosted two Winter Olympics sits among the tallest peaks in the state."
+    }
+  ],
+  "North Carolina": [
+    {
+      "city": "Buxton",
+      "landmark": "Cape Hatteras Lighthouse",
+      "type": "Landmark",
+      "lat": 35.2504,
+      "lng": -75.5296,
+      "clue": "The tallest brick lighthouse in the U.S. stands guard over a shifting barrier island coastline."
+    },
+    {
+      "city": "Linville",
+      "landmark": "Linville Falls",
+      "type": "Natural Feature",
+      "lat": 35.9581,
+      "lng": -81.9298,
+      "clue": "A scenic mountain parkway passes a dramatic waterfall plunging into a gorge."
+    },
+    {
+      "city": "Asheville",
+      "landmark": "Biltmore Estate",
+      "type": "Landmark",
+      "lat": 35.5426,
+      "lng": -82.5514,
+      "clue": "The largest privately owned house in the country sits on a grand mountain estate."
+    },
+    {
+      "city": "Charlotte",
+      "landmark": "Downtown Charlotte",
+      "type": "Downtown/Skyline",
+      "lat": 35.2271,
+      "lng": -80.8431,
+      "clue": "A cluster of bank skyscrapers forms the skyline of the state's largest city."
+    },
+    {
+      "city": "Nags Head",
+      "landmark": "Jockey's Ridge",
+      "type": "Natural Feature",
+      "lat": 35.9585,
+      "lng": -75.6382,
+      "clue": "The tallest natural sand dune system on the East Coast rises beside the Outer Banks."
+    }
+  ],
+  "North Dakota": [
+    {
+      "city": "Medora",
+      "landmark": "Theodore Roosevelt National Park Badlands",
+      "type": "Natural Feature",
+      "lat": 46.9791,
+      "lng": -103.4526,
+      "clue": "Colorful eroded badlands along a river inspired a future president's conservation ethic."
+    },
+    {
+      "city": "Fargo",
+      "landmark": "Downtown Fargo",
+      "type": "Downtown/Skyline",
+      "lat": 46.8772,
+      "lng": -96.7898,
+      "clue": "A wide, flat river marks the border with the neighboring state through this prairie city."
+    },
+    {
+      "city": "Dunseith",
+      "landmark": "International Peace Garden",
+      "type": "Park",
+      "lat": 48.9989,
+      "lng": -100.0344,
+      "clue": "Formal gardens straddle the border between two countries in a remote prairie setting."
+    },
+    {
+      "city": "Pick City",
+      "landmark": "Lake Sakakawea",
+      "type": "Natural Feature",
+      "lat": 47.4833,
+      "lng": -101.4167,
+      "clue": "A massive reservoir on the Missouri River stretches for over 170 miles across the state."
+    },
+    {
+      "city": "Williston",
+      "landmark": "Fort Union Trading Post",
+      "type": "Landmark",
+      "lat": 48,
+      "lng": -104.0417,
+      "clue": "A reconstructed fur-trading fort sits at the confluence of two major rivers near a neighboring state's border."
+    }
+  ],
+  "Ohio": [
+    {
+      "city": "Cleveland",
+      "landmark": "Rock and Roll Hall of Fame",
+      "type": "Landmark",
+      "lat": 41.5086,
+      "lng": -81.6954,
+      "clue": "A glass pyramid on the shore of a Great Lake houses a museum dedicated to a genre of American music."
+    },
+    {
+      "city": "Canton",
+      "landmark": "Pro Football Hall of Fame",
+      "type": "Landmark",
+      "lat": 40.813,
+      "lng": -81.3959,
+      "clue": "A dome-topped building shaped like a football commemorates the sport's greatest players."
+    },
+    {
+      "city": "Sandusky",
+      "landmark": "Cedar Point",
+      "type": "Landmark",
+      "lat": 41.4822,
+      "lng": -82.6821,
+      "clue": "A peninsula amusement park juts into a Great Lake, packed with tightly-clustered roller coasters."
+    },
+    {
+      "city": "Logan",
+      "landmark": "Hocking Hills",
+      "type": "Natural Feature",
+      "lat": 39.4423,
+      "lng": -82.5407,
+      "clue": "Sandstone gorges, waterfalls, and rock shelters cut through forested hills in the southeast."
+    },
+    {
+      "city": "Columbus",
+      "landmark": "Ohio Stadium",
+      "type": "Stadium",
+      "lat": 40.0017,
+      "lng": -83.0197,
+      "clue": "A horseshoe-shaped stadium sits beside a river near the state capital's downtown."
+    }
+  ],
+  "Oklahoma": [
+    {
+      "city": "Oklahoma City",
+      "landmark": "Scissortail Park",
+      "type": "Park",
+      "lat": 35.4552,
+      "lng": -97.5109,
+      "clue": "A modern lake-and-lawn park anchors the south end of downtown in this Great Plains capital."
+    },
+    {
+      "city": "Tulsa",
+      "landmark": "Downtown Tulsa",
+      "type": "Downtown/Skyline",
+      "lat": 36.154,
+      "lng": -95.9928,
+      "clue": "A giant oil-worker statue stands near a downtown skyline that boomed with oil money."
+    },
+    {
+      "city": "Sulphur",
+      "landmark": "Chickasaw National Recreation Area",
+      "type": "Natural Feature",
+      "lat": 34.4989,
+      "lng": -96.9575,
+      "clue": "Cold mineral springs feed clear creeks and waterfalls in a small recreation area."
+    },
+    {
+      "city": "Lawton",
+      "landmark": "Wichita Mountains",
+      "type": "Natural Feature",
+      "lat": 34.7581,
+      "lng": -98.6733,
+      "clue": "Ancient granite mountains and free-roaming bison herds rise from the southwestern plains."
+    },
+    {
+      "city": "Catoosa",
+      "landmark": "Blue Whale of Catoosa",
+      "type": "Landmark",
+      "lat": 36.1875,
+      "lng": -95.7472,
+      "clue": "A giant smiling blue whale sculpture sits beside a pond along a historic highway."
+    }
+  ],
+  "Oregon": [
+    {
+      "city": "Bridal Veil",
+      "landmark": "Multnomah Falls",
+      "type": "Natural Feature",
+      "lat": 45.5762,
+      "lng": -122.1158,
+      "clue": "Water drops over 600 feet in two tiers just off a historic highway near a major Pacific Northwest river."
+    },
+    {
+      "city": "Crater Lake National Park",
+      "landmark": "Crater Lake",
+      "type": "Natural Feature",
+      "lat": 42.9446,
+      "lng": -122.109,
+      "clue": "An intensely blue lake fills the caldera of a collapsed ancient volcano."
+    },
+    {
+      "city": "Cannon Beach",
+      "landmark": "Haystack Rock",
+      "type": "Natural Feature",
+      "lat": 45.8823,
+      "lng": -123.9678,
+      "clue": "A tall sea stack rises from the sand on a famous stretch of Pacific coastline."
+    },
+    {
+      "city": "Portland",
+      "landmark": "Downtown Portland",
+      "type": "Downtown/Skyline",
+      "lat": 45.5152,
+      "lng": -122.6784,
+      "clue": "Bridges cross a river through downtown with a snow-capped volcano visible on clear days."
+    },
+    {
+      "city": "Terrebonne",
+      "landmark": "Smith Rock",
+      "type": "Natural Feature",
+      "lat": 44.3673,
+      "lng": -121.1382,
+      "clue": "Vertical rock spires and a winding river canyon make this a premier rock-climbing destination."
+    }
+  ],
+  "Pennsylvania": [
+    {
+      "city": "Philadelphia",
+      "landmark": "Independence Hall",
+      "type": "Landmark",
+      "lat": 39.9496,
+      "lng": -75.1503,
+      "clue": "A colonial red-brick building where a founding document was debated and signed."
+    },
+    {
+      "city": "Hershey",
+      "landmark": "Hersheypark",
+      "type": "Landmark",
+      "lat": 40.2859,
+      "lng": -76.6602,
+      "clue": "A chocolate-themed amusement park sits in a town with streetlights shaped like sweets."
+    },
+    {
+      "city": "Gettysburg",
+      "landmark": "Gettysburg Battlefield",
+      "type": "Landmark",
+      "lat": 39.8309,
+      "lng": -77.2311,
+      "clue": "Rolling farm fields and monuments mark the site of a pivotal Civil War battle."
+    },
+    {
+      "city": "Pittsburgh",
+      "landmark": "Point State Park",
+      "type": "Downtown/Skyline",
+      "lat": 40.4406,
+      "lng": -80.01,
+      "clue": "Three rivers converge at the tip of a triangular downtown park with a fountain."
+    },
+    {
+      "city": "Delaware Water Gap",
+      "landmark": "Delaware Water Gap",
+      "type": "Natural Feature",
+      "lat": 40.9743,
+      "lng": -75.1391,
+      "clue": "A river cuts a dramatic notch through a forested mountain ridge on a neighboring state's border."
+    }
+  ],
+  "Rhode Island": [
+    {
+      "city": "Newport",
+      "landmark": "The Breakers",
+      "type": "Landmark",
+      "lat": 41.4691,
+      "lng": -71.2975,
+      "clue": "A Gilded Age summer 'cottage' the size of a palace overlooks the Atlantic in this sailing town."
+    },
+    {
+      "city": "Newport",
+      "landmark": "Cliff Walk",
+      "type": "Landmark",
+      "lat": 41.4661,
+      "lng": -71.2892,
+      "clue": "A scenic path skirts the rocky coastline below a row of Gilded Age mansions."
+    },
+    {
+      "city": "Block Island",
+      "landmark": "Block Island",
+      "type": "Beach",
+      "lat": 41.1709,
+      "lng": -71.5581,
+      "clue": "A small, quiet island a short ferry ride offshore is known for its bluffs and beaches."
+    },
+    {
+      "city": "Providence",
+      "landmark": "Downtown Providence",
+      "type": "Downtown/Skyline",
+      "lat": 41.824,
+      "lng": -71.4128,
+      "clue": "Rivers threading through downtown are famous for bonfires lit on the water at night."
+    },
+    {
+      "city": "Narragansett",
+      "landmark": "Narragansett Towers",
+      "type": "Beach",
+      "lat": 41.4293,
+      "lng": -71.4495,
+      "clue": "Twin stone towers, remnants of a grand casino, flank the entrance to this beach town."
+    }
+  ],
+  "South Carolina": [
+    {
+      "city": "Charleston",
+      "landmark": "The Battery",
+      "type": "Downtown/Skyline",
+      "lat": 32.7765,
+      "lng": -79.9311,
+      "clue": "Pastel historic houses line a waterfront promenade in one of the oldest cities in the South."
+    },
+    {
+      "city": "Myrtle Beach",
+      "landmark": "Myrtle Beach",
+      "type": "Beach",
+      "lat": 33.6891,
+      "lng": -78.8867,
+      "clue": "A long stretch of Grand Strand coastline is packed with hotels, golf courses, and a giant SkyWheel."
+    },
+    {
+      "city": "Johns Island",
+      "landmark": "Angel Oak",
+      "type": "Landmark",
+      "lat": 32.729,
+      "lng": -80.0086,
+      "clue": "A sprawling live oak tree, estimated over 400 years old, spreads its limbs over a small park."
+    },
+    {
+      "city": "Hopkins",
+      "landmark": "Congaree National Park",
+      "type": "Natural Feature",
+      "lat": 33.7948,
+      "lng": -80.7821,
+      "clue": "One of the last old-growth bottomland hardwood forests floods seasonally along a river."
+    },
+    {
+      "city": "Columbia",
+      "landmark": "South Carolina State House",
+      "type": "Downtown/Skyline",
+      "lat": 34.0007,
+      "lng": -81.0348,
+      "clue": "A domed state house with visible cannonball scars sits in the state capital."
+    }
+  ],
+  "South Dakota": [
+    {
+      "city": "Keystone",
+      "landmark": "Mount Rushmore",
+      "type": "Landmark",
+      "lat": 43.8791,
+      "lng": -103.4591,
+      "clue": "Four presidential faces are carved into a granite mountainside in the Black Hills."
+    },
+    {
+      "city": "Interior",
+      "landmark": "Badlands National Park",
+      "type": "Natural Feature",
+      "lat": 43.8554,
+      "lng": -102.3397,
+      "clue": "Sharply eroded buttes and pinnacles in banded rock stretch across a stark prairie landscape."
+    },
+    {
+      "city": "Crazy Horse",
+      "landmark": "Crazy Horse Memorial",
+      "type": "Landmark",
+      "lat": 43.8375,
+      "lng": -103.6247,
+      "clue": "An enormous mountainside carving in progress depicts a Native American leader on horseback."
+    },
+    {
+      "city": "Hot Springs",
+      "landmark": "Wind Cave National Park",
+      "type": "Natural Feature",
+      "lat": 43.5725,
+      "lng": -103.4777,
+      "clue": "One of the world's longest and most complex cave systems lies beneath rolling prairie hills."
+    },
+    {
+      "city": "Sturgis",
+      "landmark": "Bear Butte",
+      "type": "Natural Feature",
+      "lat": 44.4667,
+      "lng": -103.4333,
+      "clue": "A sacred mountain rises alone from the plains near a town famous for a motorcycle rally."
+    }
+  ],
+  "Tennessee": [
+    {
+      "city": "Gatlinburg",
+      "landmark": "Clingmans Dome",
+      "type": "Natural Feature",
+      "lat": 35.5629,
+      "lng": -83.498,
+      "clue": "Blue-tinted ridgelines give this Appalachian mountain range its hazy name."
+    },
+    {
+      "city": "Memphis",
+      "landmark": "Graceland",
+      "type": "Landmark",
+      "lat": 35.0464,
+      "lng": -90.0224,
+      "clue": "A white-columned mansion with a famous jungle-themed room was once home to the King of Rock and Roll."
+    },
+    {
+      "city": "Nashville",
+      "landmark": "Broadway",
+      "type": "Downtown/Skyline",
+      "lat": 36.1612,
+      "lng": -86.7775,
+      "clue": "Honky-tonk bars line a famous neon-lit street near a river in Music City."
+    },
+    {
+      "city": "Pikeville",
+      "landmark": "Fall Creek Falls",
+      "type": "Natural Feature",
+      "lat": 35.6667,
+      "lng": -85.35,
+      "clue": "One of the tallest waterfalls east of the Rockies plunges into a gorge in a state park."
+    },
+    {
+      "city": "Chattanooga",
+      "landmark": "Lookout Mountain",
+      "type": "Natural Feature",
+      "lat": 34.9526,
+      "lng": -85.3419,
+      "clue": "A mountaintop garden famously claims you can see seven states from its overlook."
+    }
+  ],
+  "Texas": [
+    {
+      "city": "Arlington",
+      "landmark": "AT&T Stadium",
+      "type": "Stadium",
+      "lat": 32.7473,
+      "lng": -97.0945,
+      "clue": "A massive video board hangs above the field of this domed stadium once nicknamed 'Cowboys Stadium.'"
+    },
+    {
+      "city": "Fort Worth",
+      "landmark": "Texas Motor Speedway",
+      "type": "Landmark",
+      "lat": 33.0378,
+      "lng": -97.2822,
+      "clue": "A high-banked oval track hosts NASCAR races just north of a major metroplex."
+    },
+    {
+      "city": "San Antonio",
+      "landmark": "The Alamo",
+      "type": "Landmark",
+      "lat": 29.426,
+      "lng": -98.4861,
+      "clue": "A stone mission famous for a pivotal 1836 siege sits amid a modern downtown."
+    },
+    {
+      "city": "Big Bend",
+      "landmark": "Big Bend National Park",
+      "type": "Natural Feature",
+      "lat": 29.2498,
+      "lng": -103.2502,
+      "clue": "The Rio Grande carves a dramatic canyon through desert mountains along the Mexican border."
+    },
+    {
+      "city": "Houston",
+      "landmark": "Johnson Space Center",
+      "type": "Landmark",
+      "lat": 29.5502,
+      "lng": -95.0938,
+      "clue": "Mission Control for America's human spaceflight program sits in this sprawling Gulf Coast city."
+    }
+  ],
+  "Utah": [
+    {
+      "city": "Bryce Canyon City",
+      "landmark": "Bryce Canyon",
+      "type": "Natural Feature",
+      "lat": 37.593,
+      "lng": -112.1871,
+      "clue": "Thousands of orange spire-shaped rock formations called hoodoos crowd this high-desert amphitheater."
+    },
+    {
+      "city": "Moab",
+      "landmark": "Arches National Park",
+      "type": "Natural Feature",
+      "lat": 38.7331,
+      "lng": -109.5925,
+      "clue": "Thousands of natural sandstone arches, including one giant iconic one, dot a red desert landscape."
+    },
+    {
+      "city": "Springdale",
+      "landmark": "Zion National Park",
+      "type": "Natural Feature",
+      "lat": 37.2982,
+      "lng": -113.0263,
+      "clue": "Sheer sandstone cliffs tower over a narrow river canyon in the southwest corner of the state."
+    },
+    {
+      "city": "Salt Lake City",
+      "landmark": "Temple Square",
+      "type": "Landmark",
+      "lat": 40.77,
+      "lng": -111.8914,
+      "clue": "Spired temple towers anchor a historic religious complex beneath the Wasatch Mountains."
+    },
+    {
+      "city": "Wendover",
+      "landmark": "Bonneville Salt Flats",
+      "type": "Natural Feature",
+      "lat": 40.7365,
+      "lng": -113.8878,
+      "clue": "A blindingly white, dead-flat salt pan hosts land speed record attempts near the state border."
+    }
+  ],
+  "Vermont": [
+    {
+      "city": "Stowe",
+      "landmark": "Mount Mansfield",
+      "type": "Natural Feature",
+      "lat": 44.5438,
+      "lng": -72.8144,
+      "clue": "The state's highest peak, shaped like a reclining face, anchors a famous ski town."
+    },
+    {
+      "city": "Burlington",
+      "landmark": "Church Street Marketplace",
+      "type": "Downtown/Skyline",
+      "lat": 44.4778,
+      "lng": -73.2133,
+      "clue": "A pedestrian shopping street runs toward a lake with mountains visible across the water."
+    },
+    {
+      "city": "Quechee",
+      "landmark": "Quechee Gorge",
+      "type": "Natural Feature",
+      "lat": 43.6438,
+      "lng": -72.4103,
+      "clue": "A deep, narrow river gorge is nicknamed 'Vermont's Little Grand Canyon.'"
+    },
+    {
+      "city": "Waterbury",
+      "landmark": "Ben & Jerry's Factory",
+      "type": "Landmark",
+      "lat": 44.3833,
+      "lng": -72.7167,
+      "clue": "A famous ice cream factory sits amid green, rolling dairy country."
+    },
+    {
+      "city": "Shelburne",
+      "landmark": "Shelburne Farms",
+      "type": "Park",
+      "lat": 44.4033,
+      "lng": -73.25,
+      "clue": "A working farm with a grand barn sits on a peninsula jutting into a long lake."
+    }
+  ],
+  "Virginia": [
+    {
+      "city": "Virginia Beach",
+      "landmark": "Virginia Beach Oceanfront",
+      "type": "Beach",
+      "lat": 36.8529,
+      "lng": -75.978,
+      "clue": "A three-mile boardwalk runs along the Atlantic in the most populous city in this state."
+    },
+    {
+      "city": "Luray",
+      "landmark": "Luray Caverns",
+      "type": "Natural Feature",
+      "lat": 38.6659,
+      "lng": -78.4696,
+      "clue": "A famous cave system with towering formations lies beneath the Blue Ridge foothills."
+    },
+    {
+      "city": "Williamsburg",
+      "landmark": "Colonial Williamsburg",
+      "type": "Landmark",
+      "lat": 37.2707,
+      "lng": -76.7075,
+      "clue": "A recreated 18th-century colonial capital sits along a restored historic corridor."
+    },
+    {
+      "city": "Arlington",
+      "landmark": "The Pentagon",
+      "type": "Landmark",
+      "lat": 38.8719,
+      "lng": -77.0563,
+      "clue": "A massive five-sided government building sits just across a river from the nation's capital."
+    },
+    {
+      "city": "Natural Bridge",
+      "landmark": "Natural Bridge",
+      "type": "Natural Feature",
+      "lat": 37.6262,
+      "lng": -79.5433,
+      "clue": "A limestone arch spans a gorge once thought to be one of the natural wonders of the world."
+    }
+  ],
+  "Washington": [
+    {
+      "city": "Seattle",
+      "landmark": "Space Needle",
+      "type": "Landmark",
+      "lat": 47.6205,
+      "lng": -122.3493,
+      "clue": "A flying-saucer-topped observation tower built for a 1962 World's Fair."
+    },
+    {
+      "city": "Mount Rainier National Park",
+      "landmark": "Mount Rainier",
+      "type": "Natural Feature",
+      "lat": 46.8523,
+      "lng": -121.7603,
+      "clue": "A massive glacier-covered volcano dominates the skyline south of a major city."
+    },
+    {
+      "city": "Seattle",
+      "landmark": "Pike Place Market",
+      "type": "Landmark",
+      "lat": 47.6097,
+      "lng": -122.3422,
+      "clue": "A bustling waterfront market famous for flying fish sits above a busy harbor."
+    },
+    {
+      "city": "Forks",
+      "landmark": "Hoh Rainforest",
+      "type": "Natural Feature",
+      "lat": 47.8604,
+      "lng": -123.9327,
+      "clue": "Moss-draped trees form a temperate rainforest on a peninsula facing the Pacific."
+    },
+    {
+      "city": "Washtucna",
+      "landmark": "Palouse Falls",
+      "type": "Natural Feature",
+      "lat": 46.6633,
+      "lng": -118.2277,
+      "clue": "A dramatic waterfall drops into a canyon carved by ancient catastrophic floods amid rolling wheat country."
+    }
+  ],
+  "West Virginia": [
+    {
+      "city": "Fayetteville",
+      "landmark": "New River Gorge Bridge",
+      "type": "Landmark",
+      "lat": 38.0676,
+      "lng": -81.0842,
+      "clue": "One of the longest steel-span bridges in the Western Hemisphere arcs over a deep Appalachian gorge."
+    },
+    {
+      "city": "Seneca Rocks",
+      "landmark": "Seneca Rocks",
+      "type": "Natural Feature",
+      "lat": 38.8367,
+      "lng": -79.3778,
+      "clue": "A jagged quartzite ridge rises abruptly to a knife-edge summit."
+    },
+    {
+      "city": "White Sulphur Springs",
+      "landmark": "The Greenbrier Resort",
+      "type": "Landmark",
+      "lat": 37.7887,
+      "lng": -80.3078,
+      "clue": "A grand white resort hotel with a secret Cold War bunker sits amid manicured lawns."
+    },
+    {
+      "city": "Davis",
+      "landmark": "Blackwater Falls",
+      "type": "Natural Feature",
+      "lat": 39.1147,
+      "lng": -79.4906,
+      "clue": "Amber-tinted water plunges over a falls into a deep canyon in the highlands."
+    },
+    {
+      "city": "Harpers Ferry",
+      "landmark": "Harpers Ferry",
+      "type": "Landmark",
+      "lat": 39.3253,
+      "lng": -77.7314,
+      "clue": "Two rivers converge beneath steep bluffs at the point where three states meet."
+    }
+  ],
+  "Wisconsin": [
+    {
+      "city": "Green Bay",
+      "landmark": "Lambeau Field",
+      "type": "Stadium",
+      "lat": 44.5013,
+      "lng": -88.0622,
+      "clue": "This 'frozen tundra' stadium is the oldest continuously operating venue in its pro football league."
+    },
+    {
+      "city": "Wisconsin Dells",
+      "landmark": "Wisconsin Dells",
+      "type": "Natural Feature",
+      "lat": 43.6273,
+      "lng": -89.771,
+      "clue": "Sandstone river gorges and water parks give this town its nickname as a waterpark capital."
+    },
+    {
+      "city": "Baileys Harbor",
+      "landmark": "Cana Island Lighthouse",
+      "type": "Landmark",
+      "lat": 45.1275,
+      "lng": -87.04,
+      "clue": "A lighthouse sits on a small island connected by a causeway on a peninsula jutting into a Great Lake."
+    },
+    {
+      "city": "Milwaukee",
+      "landmark": "Milwaukee Art Museum",
+      "type": "Landmark",
+      "lat": 43.0398,
+      "lng": -87.8969,
+      "clue": "A museum with wing-like sunscreens that open and close sits on a lakefront."
+    },
+    {
+      "city": "Bayfield",
+      "landmark": "Apostle Islands",
+      "type": "Natural Feature",
+      "lat": 46.9199,
+      "lng": -90.7959,
+      "clue": "Sea caves carved into sandstone cliffs line a cluster of islands in the largest Great Lake."
+    }
+  ],
+  "Wyoming": [
+    {
+      "city": "Yellowstone National Park",
+      "landmark": "Old Faithful",
+      "type": "Natural Feature",
+      "lat": 44.4605,
+      "lng": -110.8281,
+      "clue": "A famous geyser erupts on a predictable schedule in the world's first national park."
+    },
+    {
+      "city": "Grand Teton National Park",
+      "landmark": "Grand Teton",
+      "type": "Natural Feature",
+      "lat": 43.7904,
+      "lng": -110.802,
+      "clue": "A jagged, glacier-carved mountain range rises abruptly from a flat valley floor."
+    },
+    {
+      "city": "Devils Tower",
+      "landmark": "Devils Tower",
+      "type": "Natural Feature",
+      "lat": 44.5902,
+      "lng": -104.7146,
+      "clue": "A steep-sided igneous rock column rises abruptly from rolling grassland."
+    },
+    {
+      "city": "Yellowstone National Park",
+      "landmark": "Grand Prismatic Spring",
+      "type": "Natural Feature",
+      "lat": 44.5251,
+      "lng": -110.8378,
+      "clue": "A rainbow-colored hot spring, the largest of its kind in the country, steams in a geyser basin."
+    },
+    {
+      "city": "Jackson",
+      "landmark": "Jackson Town Square",
+      "type": "Landmark",
+      "lat": 43.4799,
+      "lng": -110.7624,
+      "clue": "Antler arches frame the corners of a town square at the gateway to a famous mountain range."
+    }
+  ]
+};
 
   const ALL_LANDMARKS = [];
   Object.values(DATA).forEach(list => list.forEach(loc => ALL_LANDMARKS.push(loc.landmark)));
@@ -563,7 +2613,9 @@
   const LANDMARK_CHOICE_CORRECT_POINTS = 150;
 
   let score = 0, streak = 0, round = 0;
-  let currentState = null, currentLoc = null, lastKey = null;
+  let currentState = null, currentLoc = null, currentIndex = 0;
+  let stateProgress = {};       // state -> number of locations completed (0-5)
+  let unlockedStates = new Set(); // states fully cleared
   let hintsUsed = 0;
   let labelHintUsed = false;
   let clueUsed = false;
@@ -590,8 +2642,26 @@
     const sel = el('stateSelect');
     Object.keys(DATA).sort().forEach(state=>{
       const opt = document.createElement('option');
-      opt.value = state; opt.textContent = state.toUpperCase();
+      opt.value = state;
+      opt.dataset.state = state;
       sel.appendChild(opt);
+    });
+    refreshStateOptionLabels();
+  }
+
+  function refreshStateOptionLabels(){
+    const sel = el('stateSelect');
+    Array.from(sel.options).forEach(opt=>{
+      const state = opt.dataset.state;
+      const done = stateProgress[state] || 0;
+      const total = DATA[state].length;
+      if (unlockedStates.has(state)){
+        opt.textContent = '\u2713 ' + state.toUpperCase() + ' \u2014 CLEARED';
+      } else if (done > 0){
+        opt.textContent = state.toUpperCase() + ' (' + done + '/' + total + ')';
+      } else {
+        opt.textContent = state.toUpperCase();
+      }
     });
   }
 
@@ -623,14 +2693,13 @@
     refMap.setView([20,0], 3);
   }
 
-  function pickLocation(state){
-    const list = DATA[state];
-    let loc;
-    do {
-      loc = list[Math.floor(Math.random()*list.length)];
-    } while (list.length > 1 && (state+loc.landmark) === lastKey);
-    lastKey = state + loc.landmark;
-    return loc;
+  // Locations within a state are authored easiest -> hardest, and are served
+  // in that fixed order rather than randomly, so progress means something.
+  function getStateIndex(state){
+    return stateProgress[state] || 0;
+  }
+  function isStateCleared(state){
+    return getStateIndex(state) >= DATA[state].length;
   }
 
   // Real ground distance spanned by the viewport, computed from Web Mercator
@@ -714,8 +2783,15 @@
   function startRound(){
     const state = el('stateSelect').value;
     if (!state) return;
+
+    if (isStateCleared(state)){
+      showFeedback('You\u2019ve already cleared every target in ' + state + '. Pick a different state to keep going.', 'warn');
+      return;
+    }
+
     currentState = state;
-    currentLoc = pickLocation(state);
+    currentIndex = getStateIndex(state);
+    currentLoc = DATA[state][currentIndex];
     hintsUsed = 0;
     labelHintUsed = false;
     clueUsed = false;
@@ -725,6 +2801,10 @@
     landmarkChoiceSelected = null;
     round += 1;
     el('roundVal').textContent = round;
+    el('stateProgressLabel').textContent = 'TARGET ' + (currentIndex+1) + ' / ' + DATA[state].length;
+
+    el('nextBtn').disabled = false;
+    el('nextBtn').textContent = 'NEXT TARGET';
 
     el('placeholder').style.display = 'none';
     el('reticle').style.display = 'block';
@@ -858,6 +2938,19 @@
     }).addTo(refMap);
 
     el('resultsPanel').scrollIntoView({behavior:'smooth', block:'nearest'});
+
+    // Advance progress for this state now that the round has actually resolved.
+    stateProgress[currentState] = currentIndex + 1;
+    refreshStateOptionLabels();
+
+    if (isStateCleared(currentState)){
+      unlockedStates.add(currentState);
+      refreshStateOptionLabels();
+      el('stateProgressLabel').textContent = 'STATE CLEARED — ' + currentState.toUpperCase() + ' UNLOCKED';
+      el('nextBtn').textContent = 'PICK ANOTHER STATE TO CONTINUE';
+      el('nextBtn').disabled = true;
+      el('statesClearedVal').textContent = unlockedStates.size;
+    }
   }
 
   function submitGuess(){
@@ -907,6 +3000,23 @@
   el('clueBtn').addEventListener('click', requestClue);
   el('submitBtn').addEventListener('click', submitGuess);
   el('nextBtn').addEventListener('click', startRound);
+
+  el('stateSelect').addEventListener('change', ()=>{
+    const state = el('stateSelect').value;
+    clearFeedback();
+    el('nextBtn').disabled = false;
+    el('nextBtn').textContent = 'NEXT TARGET';
+    if (!state){
+      el('stateProgressLabel').textContent = '';
+      return;
+    }
+    if (isStateCleared(state)){
+      el('stateProgressLabel').textContent = '\u2713 ' + state.toUpperCase() + ' CLEARED — pick another state to continue.';
+    } else {
+      const done = getStateIndex(state);
+      el('stateProgressLabel').textContent = 'TARGET ' + (done+1) + ' / ' + DATA[state].length + ' IN ' + state.toUpperCase();
+    }
+  });
 
   el('viewport').addEventListener('animationend', e=>{
     if (e.target.classList.contains('scanline')) {
