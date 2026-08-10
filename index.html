@@ -2617,6 +2617,7 @@
   const MIN_ZOOM = 3;
   const HINT_COST = 150;
   const LABEL_HINT_COST = 500;
+  const LABEL_HINT_UNLOCK_AT = 3;
   const CLUE_COST = 200;
   const WRONG_ATTEMPTS_BEFORE_CHOICES = 3;
   const LANDMARK_POINTS_BY_ATTEMPT = [450, 350, 250];
@@ -2867,6 +2868,9 @@
       el('hintBtn').textContent = 'MIN ALTITUDE REACHED';
     } else {
       el('hintBtn').textContent = 'WIDEN SCAN (−'+HINT_COST+' PTS) · USED ×'+hintsUsed;
+    }
+    if (hintsUsed >= LABEL_HINT_UNLOCK_AT && el('labelHintWrap').style.display === 'none'){
+      el('labelHintWrap').style.display = 'block';
     }
   }
 
