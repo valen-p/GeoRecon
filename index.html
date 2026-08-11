@@ -287,6 +287,34 @@
     margin-bottom:5px;
   }
   .field.full{grid-column:1/-1;}
+  .field{position:relative;}
+  #landmarkFieldWrap{position:relative;}
+
+  .ac-list{
+    display:none;
+    position:absolute;
+    top:100%;
+    left:0;
+    right:0;
+    background:var(--panel-raised);
+    border:1px solid var(--cyan);
+    border-top:none;
+    border-radius:0 0 4px 4px;
+    z-index:50;
+    max-height:170px;
+    overflow-y:auto;
+  }
+  .ac-list.show{display:block;}
+  .ac-option{
+    padding:8px 12px;
+    font-size:12px;
+    color:var(--text-primary);
+    cursor:pointer;
+  }
+  .ac-option:hover, .ac-option.active{
+    background:var(--grid-line);
+    color:var(--cyan);
+  }
   .confirm-badge{
     color:var(--phosphor);
     font-size:9px;
@@ -476,15 +504,18 @@
       <div class="field">
         <label for="cityInput">CITY / TOWN <span class="confirm-badge" id="cityBadge" style="display:none;">✓ CONFIRMED</span></label>
         <input type="text" id="cityInput" placeholder="e.g. Chicago" autocomplete="off">
+        <div class="ac-list" id="cityAcList"></div>
       </div>
       <div class="field">
         <label id="landmarkLabel" for="landmarkInput">LANDMARK / PLACE NAME</label>
         <div id="landmarkFieldWrap">
           <input type="text" id="landmarkInput" placeholder="e.g. Wrigley Field" autocomplete="off">
+          <div class="ac-list" id="landmarkAcList"></div>
         </div>
       </div>
     </div>
     <button class="btn-primary" id="submitBtn" style="width:100%;" disabled>SUBMIT GUESS</button>
+    <button class="btn-amber" id="skipBtn" style="width:100%;margin-top:8px;" disabled>SKIP TARGET (REVEAL ANSWER)</button>
   </div>
 
   <div class="panel results-panel" id="resultsPanel">
@@ -2611,7 +2642,13 @@
 };
 
   const ALL_LANDMARKS = [];
-  Object.values(DATA).forEach(list => list.forEach(loc => ALL_LANDMARKS.push(loc.landmark)));
+  const ALL_CITIES = [];
+  Object.values(DATA).forEach(list => list.forEach(loc => {
+    ALL_LANDMARKS.push(loc.landmark);
+    ALL_CITIES.push(loc.city);
+  }));
+  const UNIQUE_CITIES = Array.from(new Set(ALL_CITIES)).sort();
+  const UNIQUE_LANDMARKS = Array.from(new Set(ALL_LANDMARKS)).sort();
 
   const TIGHT_ZOOM = 17;
   const MIN_ZOOM = 3;
@@ -2647,6 +2684,37 @@
     const g = normalize(guess), a = normalize(answer);
     if (g.length < 3) return false;
     return a.includes(g) || g.includes(a);
+  }
+
+  // Live "type-ahead" suggestions for a text input, drawn from a fixed list.
+  // Re-attachable, since the landmark input gets rebuilt each round.
+  function attachAutocomplete(input, list, container){
+    function closeList(){
+      container.innerHTML = '';
+      container.classList.remove('show');
+    }
+    function renderMatches(){
+      const q = input.value.trim().toLowerCase();
+      closeList();
+      if (q.length < 3) return;
+      const matches = list.filter(item => item.toLowerCase().includes(q)).slice(0, 6);
+      if (matches.length === 0) return;
+      matches.forEach(m=>{
+        const opt = document.createElement('div');
+        opt.className = 'ac-option';
+        opt.textContent = m;
+        opt.addEventListener('mousedown', (e)=>{
+          e.preventDefault();
+          input.value = m;
+          closeList();
+        });
+        container.appendChild(opt);
+      });
+      container.classList.add('show');
+    }
+    input.addEventListener('input', renderMatches);
+    input.addEventListener('focus', renderMatches);
+    input.addEventListener('blur', ()=> setTimeout(closeList, 150));
   }
 
   function populateStates(){
@@ -2759,7 +2827,8 @@
     const label = el('landmarkLabel');
     if (landmarkMode === 'text'){
       label.textContent = 'LANDMARK / PLACE NAME';
-      wrap.innerHTML = '<input type="text" id="landmarkInput" placeholder="e.g. Wrigley Field" autocomplete="off">';
+      wrap.innerHTML = '<input type="text" id="landmarkInput" placeholder="e.g. Wrigley Field" autocomplete="off"><div class="ac-list" id="landmarkAcList"></div>';
+      attachAutocomplete(el('landmarkInput'), UNIQUE_LANDMARKS, el('landmarkAcList'));
     } else {
       label.textContent = 'PICK THE LANDMARK';
       const distractors = ALL_LANDMARKS.filter(n => n !== currentLoc.landmark);
@@ -2847,6 +2916,7 @@
     clearFeedback();
     el('submitBtn').disabled = false;
     el('submitBtn').textContent = 'SUBMIT GUESS';
+    el('skipBtn').disabled = false;
 
     el('resultsPanel').classList.remove('show');
 
@@ -2892,6 +2962,12 @@
     el('clueBtn').textContent = 'INTEL RECEIVED';
   }
 
+  function skipTarget(){
+    // Give up on the landmark and reveal the answer now. Any city credit
+    // already confirmed this round still counts.
+    finalizeRound(false, 0);
+  }
+
   function finalizeRound(landmarkHit, landmarkPts){
     const cityHit = cityConfirmed;
     const cityPts = cityHit ? 350 : 0;
@@ -2910,6 +2986,7 @@
     el('hintBtn').disabled = true;
     el('labelHintBtn').disabled = true;
     el('clueBtn').disabled = true;
+    el('skipBtn').disabled = true;
 
     const hit = landmarkHit && cityHit;
     let verdictLabel, verdictClass;
@@ -3010,6 +3087,7 @@
 
   populateStates();
   initMaps();
+  attachAutocomplete(el('cityInput'), UNIQUE_CITIES, el('cityAcList'));
 
   el('deployBtn').addEventListener('click', startRound);
   el('hintBtn').addEventListener('click', widenScan);
@@ -3017,6 +3095,7 @@
   el('clueBtn').addEventListener('click', requestClue);
   el('submitBtn').addEventListener('click', submitGuess);
   el('nextBtn').addEventListener('click', startRound);
+  el('skipBtn').addEventListener('click', skipTarget);
 
   el('stateSelect').addEventListener('change', ()=>{
     const state = el('stateSelect').value;
